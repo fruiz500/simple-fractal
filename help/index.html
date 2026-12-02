@@ -78,11 +78,12 @@
         on the tapped spot; a quick <strong>two-finger tap</strong> zooms back out.</li>
         <li><strong>Rotate and zoom with the mouse:</strong> hold the right button and drag sideways to rotate, or up
         and down to zoom. On touch screens, twist two fingers to rotate.</li>
-        <li><strong>Patterns.</strong> When a pattern is laid over the fractal (mirrors, an aperiodic tiling or the Droste
-        spiral lens) the moves above change the <em>fractal inside the pattern</em>. Hold <kbd>Shift</kbd> and the same
-        moves change the <em>pattern itself</em>: Shift-drag slides it, Shift + wheel resizes it, Shift + right-drag
-        rotates and resizes it. On a touch screen, tick <strong>Touch Moves the Pattern</strong> in the add-on section:
-        then drag, pinch and twist act on the pattern.</li>
+        <li><strong>Patterns.</strong> When there is a pattern or frame (mirrors, an aperiodic or hyperbolic tiling, the Droste
+        &amp; Feedback lens or family), the moves above act on the <em>whole picture</em>: drag slides the pattern, the wheel and pinch
+        resize it, right-drag and twist rotate it. Hold <kbd>Shift</kbd> and the same moves change the <em>picture inside the
+        pattern</em> (the fractal, image or seed) while the pattern stays put. On a touch screen, tick
+        <strong>Touch Moves the Picture Inside</strong> in the add-on section to do the same. With
+        <strong>Fraksl Gestures</strong> on (feedback only), plain moves steer the copies and Shift moves the whole nest.</li>
         <li><strong>Address = view.</strong> The address bar always holds the current view, so a bookmark brings you
         back to it. <em>Copy Link to This View</em> (bottom of the panel) copies it for sharing.</li>
       </ul>
@@ -566,7 +567,7 @@ f -&gt; fff</pre>
 
     <!-- ============================================================ -->
     <section id="addons">
-      <h2>12. Add-Ons: Kaleidoscope, Droste Spiral, Image</h2>
+      <h2>12. Add-Ons: Kaleidoscope, Droste &amp; Feedback, Image</h2>
       <p>The three <em>Add-On</em> sections change the picture of any fractal. They work by changing which point of
       the plane each pixel looks up, before the fractal is computed. You can combine them.</p>
       <h3>Kaleidoscope</h3>
@@ -577,13 +578,13 @@ f -&gt; fff</pre>
       hexagons (<em>p6m</em>), triangles (<em>p3m1</em>) and squares (<em>p4m</em>). <strong>Seam Smoothing</strong>
       rounds the mirror creases; for tilings and the Droste lens it cross-fades each tile or ring with the way its neighbor draws the same spot, so the seam itself softens. Tick <strong>Show Mirror Lines</strong> to draw the mirror lines of the periodic patterns, the way <strong>Show Tile Outlines</strong> draws tile edges for the aperiodic ones (lines turn light over dark areas and dark over bright ones).</p>
       <div class="try"><strong>Try this:</strong> <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=-0.8&amp;p_cy=0.156&amp;km=1&amp;kn=6" target="simple-fractal-app">a
-      Julia set in a six-fold mirror</a>. Drag to move the fractal inside the mirrors, then hold Shift and drag to move the mirrors themselves.</div>
+      Julia set in a six-fold mirror</a>. Drag to move the mirrors with the fractal, then hold Shift and drag to move the fractal inside the mirrors.</div>
       <h3>Aperiodic tilings</h3>
       <p>The last kaleidoscope choice, <strong>Aperiodic Tiling</strong>, cuts the window into tiles that never repeat. Each
       tile shows the same piece of the fractal (the part around the center of your view), turned the way the tile
       is turned, so the seams between tiles are where the picture changes direction. <strong>Tile Size</strong> sets how
-      big the tiles are (you can also resize them with Shift + wheel), and Shift-drag slides the whole tiling under the
-      window, while Shift + right-drag rotates it. The first tiling is the Penrose rhombs: only two shapes, a fat rhombus (72°) and a thin one
+      big the tiles are (the wheel and pinch resize them too, much further than the slider), drag slides the whole tiling under the
+      window, and right-drag rotates it; with Shift the same moves act on the fractal inside the tiles. The first tiling is the Penrose rhombs: only two shapes, a fat rhombus (72°) and a thin one
       (36°), arranged in five-fold symmetry with no translation that maps the tiling onto itself. Count them in a
       large patch and the fat-to-thin ratio approaches the golden ratio, 1.618…</p>
       <p>The others in the list: <strong>Penrose kites and darts</strong>, Penrose's original pair (a convex kite and an
@@ -715,9 +716,9 @@ f -&gt; fff</pre>
       <span class="m">z ↦ C + R²(z − C)/|z − C|²</span> from the Droste section's family of conformal maps, so angles, and
       with them small shapes, are kept. Near the rim a pixel needs many reflections; the shader allows 64, and the last
       sliver is left dark. Outside the disk the picture is the mirror image through the rim, so the whole plane is filled.</p>
-      <p><strong>Shift-drag</strong> moves the picture by a <em>hyperbolic translation</em> (a Möbius map of the disk,
-      <span class="m">z ↦ (z + w)/(1 + w̄z)</span>), so tiles stream out toward the rim the way Escher drew them. Shift-twist
-      turns the disk, Shift-wheel resizes it. <strong>Show Mirror Lines</strong> draws the triangles' edges, except where the
+      <p><strong>Dragging</strong> moves the picture by a <em>hyperbolic translation</em> (a Möbius map of the disk,
+      <span class="m">z ↦ (z + w)/(1 + w̄z)</span>), so tiles stream out toward the rim the way Escher drew them. Twisting
+      turns the disk, the wheel resizes it, and with Shift the moves act on the fractal inside the tiles. <strong>Show Mirror Lines</strong> draws the triangles' edges, except where the
       tiles are only a few pixels wide.</p>
       <div class="try"><strong>Try this:</strong> <a href="../index.html#f=0&amp;km=7&amp;kn=4&amp;fo=1" target="simple-fractal-app">{6,4} with
       mirror lines</a>, then <a href="../index.html#f=0&amp;km=7&amp;kn=6&amp;x=-0.745&amp;y=0.11&amp;z=40&amp;pal=2" target="simple-fractal-app">the
@@ -737,9 +738,101 @@ f -&gt; fff</pre>
       </ol>
       <p>Both <span class="m">ln</span> and <span class="m">exp</span> are differentiable in the complex sense, so the
       map is <em>conformal</em>: small shapes keep their angles even as they spiral. The <strong>Droste Spiral</strong>
-      family shows this with built-in motifs; the <strong>Droste Spiral Lens</strong> add-on wraps any fractal this way.
+      family shows this with built-in motifs; the <strong>Droste &amp; Feedback Lens</strong> add-on wraps any fractal this way.
       <strong>Scale Ratio</strong> is <span class="m">r₂/r₁</span>, <strong>Spiral Strands</strong> sets how many arms
       (0 gives plain nested rings), and <strong>Frame Roundness</strong> blends square frames into circular ones.</p>
+      <h3>Feedback: copies that turn, slide and mirror</h3>
+      <p>Point a camera at its own screen and the picture contains a smaller copy of itself, which contains a smaller
+      copy, and so on. If the copy is turned or off to one side, you get tunnels and spirals of rectangles. This is how the app
+      Fraksl works. Untick <strong>Escher Twist</strong> to draw it. Each nested copy is the previous picture sent
+      through one fixed map <span class="m">T(z) = d + (1/r)·R(φ)·z</span>: shrink by <span class="m">r</span>
+      (<strong>Scale Ratio</strong>), turn by <span class="m">φ</span>, and center the copy at <span class="m">d</span>.
+      A video loop would take a moment to settle; the app skips the waiting. For each pixel it undoes <span class="m">T</span>
+      until the point falls in the ring between the frame and the copy, and draws the starting picture (the <em>seed</em>)
+      there. Everything the loop would converge to is fixed by these few numbers, so the view fits in a link.</p>
+      <ul>
+        <li><strong>Turn of Each Copy</strong> is signed: positive turns the copies to the right, negative to the left, so both
+        handednesses are available (in the Escher Twist mode the same choice is <strong>Reverse Spiral Direction</strong>).
+        Unlike the Escher twist, the turn can be any angle, and the picture has no seam.</li>
+        <li><strong>Mirror the Whole Picture</strong> works like Fraksl's mirrors: before each copy is made, the entire picture is
+        folded across the frame's vertical center line (left-right), its horizontal one (up-down), or both, so one half (or quarter)
+        is the mirror image of the other. Repeated at every generation, the folds turn the tunnel into a kaleidoscope. With a mirror
+        on, nothing is drawn outside the frame (the larger picture around it would not line up), and where the copies
+        straddle a mirror line again and again the detail can become finer than a pixel and look speckled; a larger Scale Ratio calms it.
+        To flip just one copy instead, write it in the Copies box with a negative <span class="m">a</span> or <span class="m">d</span>.</li>
+        <li><strong>Frame Roundness</strong> shapes the frame: square corners look like nested rectangles.</li>
+      </ul>
+      <p><strong>Moving things.</strong> The family follows the same rules as a pattern laid over a fractal: plain drag, wheel and
+      right-drag (one finger, pinch and twist) move, zoom and turn the whole nest, which is how you dive into the tunnel, and with Shift (or
+      <strong>Touch Moves the Picture Inside</strong>) the same gestures move, zoom and turn the seed <em>inside</em> the frame.
+      Tick <strong>Fraksl Gestures</strong> to steer the copies instead, as in Fraksl: drag (one finger) moves a copy anywhere in
+      the frame; twist with two fingers, or right-drag sideways, turns it (a finger twist turns it by the same angle; half a screen of
+      right-drag is about 90°); pinch, right-drag up and down, or the wheel make it bigger or smaller. Shift then moves the whole nest.
+      With several copies, the gestures change the copies you can see: looking at the whole frame they move all of them as a group
+      (turning and scaling about the point between your fingers, or the pointer); zoomed into one copy, only that one.
+      The sliders and the Copies box follow along, and a single typed copy that is just turned and shrunk is handed to the sliders. The preset <strong>Fraksl Start</strong> begins with a copy almost as big as the
+      frame, Fraksl's starting point, so you can twist it into a fractal yourself.</p>
+      <p>The seed is chosen with the <strong>Motif</strong> menu: the plain rectangle (a bright frame, colored by how deep the copy is,
+      so the palette shows depth), the other built-in motifs, or a loaded image. The <strong>Droste &amp; Feedback Lens</strong> add-on
+      uses the current fractal as the seed, so any fractal can be nested inside itself this way.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=11&amp;dv=2&amp;ds=1.5&amp;drd=0&amp;dm=4&amp;dfb=1&amp;dft=20" target="simple-fractal-app">turning
+      rectangles (right)</a> and <a href="../index.html#f=11&amp;dv=2&amp;ds=1.5&amp;drd=0&amp;dm=4&amp;dfb=1&amp;dft=-20" target="simple-fractal-app">(left)</a>, an
+      <a href="../index.html#f=11&amp;dv=2&amp;ds=1.5&amp;drd=0&amp;dm=4&amp;dfb=1&amp;dft=0&amp;dfx=0.23&amp;dfy=0.1" target="simple-fractal-app">off-center tunnel</a>,
+      a <a href="../index.html#f=11&amp;dv=2&amp;ds=2.2&amp;dft=45&amp;dfx=0.5&amp;dfy=0.3&amp;dfm=3&amp;dfb=1&amp;dm=2&amp;drd=0" target="simple-fractal-app">four-way
+      mirror kaleidoscope</a>, or the <a href="../index.html#f=11&amp;dv=2&amp;ds=1.05&amp;dft=0&amp;dfb=1&amp;dfg=1&amp;dm=4&amp;drd=0&amp;ps=1.55" target="simple-fractal-app">Fraksl
+      start</a> (then drag and twist).</div>
+      <h3>Several copies: the Copies box</h3>
+      <p>A frame can hold more than one smaller copy of the whole picture. The result is the same kind of object as the
+      <strong>Affine IFS</strong> family draws, seen from the other side: there, each map moves a point and the dots pile up on the
+      attractor; here, each map says where a shrunken copy of the entire picture sits, and what you see is the seed filling all the gaps
+      at every size. The <strong>Copies</strong> box (shown whenever <strong>Escher Twist</strong> is off) holds one copy per line, up to eight, in the notation of the IFS family:</p>
+      <pre>prob, a, b, c, d, e, f</pre>
+      <p>A point <span class="m">(x, y)</span> of the frame goes to the place of the copy
+      <span class="m">x′ = a·x + b·y + e</span>, <span class="m">y′ = c·x + d·y + f</span>. The frame is the square from −1 to 1 on each side,
+      or the disk of radius 1, set by <strong>Frame Roundness</strong>. The first number is not used (it is the probability of
+      the IFS family; it is kept so that lines move between the two families). Some lines to start from:</p>
+      <table>
+        <tr><th>Line</th><th>What it does</th></tr>
+        <tr><td><span class="m">1, 0.5, 0, 0, 0.5, 0.5, 0.5</span></td><td>half-size copy in the upper right quarter</td></tr>
+        <tr><td><span class="m">1, 0.5, 0, 0, 0.5, 0, 0</span></td><td>half-size copy in the middle (nested squares)</td></tr>
+        <tr><td><span class="m">1, −0.5, 0, 0, 0.5, −0.4, 0</span></td><td>the same copy flipped left-right (negative <span class="m">a</span>), at the left</td></tr>
+        <tr><td><span class="m">1, 0.4, −0.23, 0.23, 0.4, 0, 0</span></td><td>copy of size 0.46 turned 30°: <span class="m">a = s·cos θ, b = −s·sin θ, c = s·sin θ, d = s·cos θ</span></td></tr>
+      </table>
+      <p>Rules the box enforces (it says which line breaks them): every copy must be smaller than the frame
+      (<span class="m">|ad − bc| &lt; 1</span>, the area shrinks) and must not flatten the picture to a line
+      (<span class="m">ad − bc ≠ 0</span>, so the fern's stem map of the IFS family cannot be used). Copies may overlap: a
+      later line covers an earlier one, like pieces of paper laid in order. For the picture to be tidy, keep the copies inside the frame.
+      Choose <strong>Use These Copies</strong> to draw them and <strong>Back to Sliders</strong> to return to the single copy made by
+      the sliders. While the sliders are in charge, the box shows the line they produce, so you can learn the notation by moving them; the
+      presets with several copies put their lines into the box the same way. <strong>Save</strong> keeps a list of copies in this browser, as in the IFS and turtle families.</p>
+      <p>With <em>one</em> copy the picture also continues outside the frame (the same map applied again and again), so you can
+      zoom out as well as in, and the Escher Twist is available. With <em>several</em> copies nothing is drawn outside the frame, since there is
+      no single "parent" to continue into, and the Escher Twist does not apply.</p>
+      <p><strong>A connection with Julia sets.</strong> Feed a picture through <span class="m">z ↦ z² + c</span> over and over, with a round frame, and
+      you get the escape-time Julia picture: the "copies" are the two square roots, and the colors count the generations. The families
+      here that use formulas are that kind of feedback; the Copies box is feedback with a few fixed, straight-line maps.</p>
+      <h3>Zooming in forever</h3>
+      <p>Because the picture contains copies of itself, a view that lies entirely inside one copy shows exactly what the view
+      <em>of that copy's own coordinates</em> would show. The app uses this: whenever the window fits inside a copy, it quietly replaces the view
+      by the equivalent one in the copy's coordinates (and keeps count of the generations skipped, so colors do not jump).
+      The numbers therefore never grow, and you can keep zooming into any part of the nest without end. The address records the
+      current view and that count (<span class="m">dfl</span>), so the link still reopens the same picture. The same trick works for the Escher spiral,
+      toward its center. Two limits: it needs copies that are turns, mirrors and uniform shrinks (a copy that squeezes more along one direction
+      than another, or shears, cannot be swapped exactly, and then the usual limit of about ten thousand times applies), and it needs the view to lie inside the frame, so
+      a point where a copy touches the frame's edge cannot be zoomed into past that limit. Insetting the copies a little from the edge, as the presets do, avoids this.
+      You dive into the nest with the plain zoom gestures (wheel, pinch, right-drag up, double-tap), in the family and
+      in the lens alike; Shift + zoom only enlarges the seed (with Fraksl Gestures on, the dive is Shift + zoom). A nest has endless detail only at its <em>vanishing points</em>, where a copy maps
+      onto itself (the spot the tunnel runs into). Aim anywhere else and, level after level, the miss grows by the scale ratio until the view
+      leaves the tunnel for the plain seed. So a dive heads for the vanishing point of the copy under the pointer or between the fingers,
+      worked out exactly at every step: with one copy that is the tunnel's center wherever you point; with several, pointing at a copy follows
+      that copy down forever while the others slide off the screen (and cost nothing, since only the visible pixels are computed). Over the
+      seed, between the copies, the zoom goes where you point. With a mirror on, the view must also stay on one side of each mirror line. And
+      if you zoom toward a spot that lies in a gap between the copies, there is eventually nothing there but the plain seed: the
+      endless part of a nested picture is where its copies are. Inside the lens, the fractal itself is still subject to its own number
+      precision (<a href="#precision">section 13</a>).</p>
+      <div class="try"><strong>Try this:</strong> the <a href="../index.html#f=11&amp;drd=0&amp;dm=4&amp;dfb=1&amp;dfc=1,0.45,0,0,0.45,0,0.5;1,0.45,0,0,0.45,-0.5,-0.5;1,0.45,0,0,0.45,0.5,-0.5" target="simple-fractal-app">Sierpinski
+      triangle of squares</a> (three copies), then zoom into the apex near the top, or pick <strong>Pinwheel</strong> and <strong>Sierpinski Carpet</strong>
+      from the preset menu.</div>
       <p>When an aperiodic tiling is on, <strong>Spiral the Whole Tiling</strong> sends the pattern itself through the
       Droste map instead of the fractal in each tile: the tiling shrinks and turns endlessly toward the center, the idea
       behind Escher's <em>Smaller and Smaller</em>. Because these tilings are not self-similar by the Droste scale
@@ -748,7 +841,7 @@ f -&gt; fff</pre>
       <p>Load any photo and the fractal is painted with it instead of (or mixed with) the color palette. For
       escape-time fractals the image is sampled at the point where each orbit came closest to the origin
       (an <em>orbit trap</em>), so the photo appears bent through the fractal's own geometry. With the Droste spiral the
-      photo itself becomes the endlessly repeating picture. Inside a pattern the image behaves like the fractal does: plain drag, wheel and twist move it inside every cell, and Shift moves the pattern. In the Droste Spiral family, plain drag slides the image inside the spiral and Shift-drag moves the spiral. With only the image add-on on a fractal, Shift-drag (or two-finger drag with <strong>Touch Moves the Pattern</strong> on) slides the image across the fractal, under the
+      photo itself becomes the endlessly repeating picture. Inside a pattern the image behaves like the fractal does: Shift + drag, wheel and twist move it inside every cell, and the plain gestures move the pattern. In the Droste &amp; Feedback family, Shift gestures move the image inside the spiral and plain gestures move the spiral. With only the image add-on on a fractal (no pattern), Shift-drag (or two-finger drag with <strong>Touch Moves the Picture Inside</strong> on) slides the image across the fractal, under the
       effect; <strong>Reset Crosshairs</strong> centers it again. The image stays on your device.</p>
       <h3 id="panorama">360° panoramas: the plane wrapped around you</h3>
       <p><strong>Save 360° Panorama</strong> (under Navigation &amp; Export) wraps the whole plane, out to infinity,
@@ -850,11 +943,10 @@ f -&gt; fff</pre>
         <tr><td>Pan</td><td>one-finger drag</td><td>left-drag</td></tr>
         <tr><td>Zoom</td><td>pinch; double-tap in; two-finger tap out</td><td>wheel or trackpad pinch; double-click in; right-drag up or down</td></tr>
         <tr><td>Rotate</td><td>two-finger twist</td><td>right-drag sideways</td></tr>
-        <tr><td>Move the pattern (mirrors, tiling, Droste lens)</td><td>tick <em>Touch Moves the Pattern</em>, then drag</td><td>Shift + drag</td></tr>
-        <tr><td>Resize the pattern</td><td>pattern mode + pinch</td><td>Shift + wheel</td></tr>
-        <tr><td>Rotate the pattern</td><td>pattern mode + twist</td><td>Shift + right-drag sideways</td></tr>
-        <tr><td>Slide an image across a fractal (image add-on, no pattern)</td><td>pattern mode + drag</td><td>Shift + drag</td></tr>
-        <tr><td>Droste Spiral family with an image</td><td>drag moves the image; pattern mode moves the spiral</td><td>drag moves the image; Shift + drag moves the spiral</td></tr>
+        <tr><td>With a pattern (mirrors, tilings, Droste lens, the Droste &amp; Feedback family): the moves above act on the whole pattern</td><td>drag, pinch, twist</td><td>drag, wheel, right-drag</td></tr>
+        <tr><td>Move, resize, rotate the picture inside a pattern</td><td>tick <em>Touch Moves the Picture Inside</em>, then drag, pinch, twist</td><td>Shift + drag, wheel, right-drag</td></tr>
+        <tr><td>Slide an image across a fractal (image add-on, no pattern)</td><td>tick <em>Touch Moves the Picture Inside</em>, then drag</td><td>Shift + drag</td></tr>
+        <tr><td>Fraksl Gestures (feedback): steer the copies</td><td>drag moves; twist turns; pinch sizes; with the box ticked, the whole nest</td><td>drag moves; right-drag sideways turns, up/down or wheel sizes; Shift for the whole nest</td></tr>
         <tr><td>Show an orbit</td><td>tap (with the orbit viewer on)</td><td>click (with the orbit viewer on)</td></tr>
       </table>
       <h3>Keyboard</h3>
@@ -891,6 +983,8 @@ f -&gt; fff</pre>
       <strong>Add to Home Screen</strong>. On a computer, Chrome and Edge offer an install icon in the address bar.</p>
       <p>Everything the app needs ships with it, with no outside downloads. Only the optional AI features contact a server, and only the one you
       choose. Your saved systems, AI settings and keys stay in this browser on this device.</p>
+      <h3>Source code</h3>
+      <p>The source is at <a href="https://github.com/fruiz500/simple-fractal">github.com/fruiz500/simple-fractal</a>. Bug reports and ideas are welcome there.</p>
       <h3>License</h3>
       <p>Simple Fractal is free software: you may use, study, share and change it under the terms of the <strong>GNU General Public
       License, version 3 or (at your option) any later version</strong>. If you pass it on, modified or not, you must give the
