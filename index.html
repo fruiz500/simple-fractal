@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<!-- Simple Fractal. Copyright (C) 2026 Francisco Ruiz. Free software under the GNU General Public License, version 3 or (at your option) any later version; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<title>Simple Fractal</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Simple Fractal">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="canvas-stack">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="orbit-canvas"></canvas>
+</div>
+
+<div id="no-webgl" class="hidden">
+  <h2>WebGL2 is not available</h2>
+  <p>Simple Fractal draws with WebGL2, which this browser has turned off or does not support.
+  Any current version of Chrome, Safari, Firefox or Edge will work, on computers, tablets and phones.</p>
+</div>
+
+<button id="hamburger-btn" title="Show or hide the controls (H)" aria-label="Show or hide the controls">
+  <svg viewBox="0 0 24 24" fill="none"><line x1="4" y1="6.5" x2="20" y2="6.5"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17.5" x2="20" y2="17.5"></line></svg>
+</button>
+
+<div id="top-right-actions">
+  <button id="clean-shot-btn" class="top-pill-btn" type="button" title="Save a clean full-screen PNG (S)" aria-label="Save a clean full-screen PNG">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+    <span>Shot</span>
+  </button>
+  <button id="ai-btn" class="top-pill-btn" type="button" title="Ask AI: fractals that look like something, or an explanation of this view" aria-label="Ask AI">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+    <span>AI</span>
+  </button>
+  <button id="help-btn" class="top-pill-btn" type="button" title="Open the guide in a new tab" aria-label="Open the guide">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 4.2"></path><circle cx="12" cy="17.2" r="0.8" fill="currentColor"></circle></svg>
+    <span>Help</span>
+  </button>
+  <button id="fullscreen-btn" class="top-pill-btn" type="button" title="Full screen (F)" aria-label="Full screen" aria-pressed="false">
+    <svg id="fs-icon-expand" viewBox="0 0 24 24" fill="none"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+    <svg id="fs-icon-compress" class="hidden" viewBox="0 0 24 24" fill="none"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+    <span id="fs-label">Full Screen</span>
+  </button>
+</div>
+
+<div id="formula-hud" title="Drag to move · double-click to put back">
+  <div class="hud-top">
+    <span class="hud-title-wrap"><span class="grip-dots" aria-hidden="true">⋮⋮</span><span class="hud-title" id="hud-fractal-name">Mandelbrot Set</span></span>
+    <span class="hud-formula" id="hud-formula-text">zₙ₊₁ = zₙ² + c</span>
+  </div>
+  <div class="hud-meta">
+    <span id="hud-center">center −0.5000 + 0.0000i</span>
+    <span id="hud-zoom">Zoom 1.00×</span>
+    <span class="hud-badge hud-clickable" id="hud-angle" title="Tap to reset the rotation to 0°">0.0°</span>
+    <span class="hud-badge" id="hud-precision">FP32</span>
+    <span id="hud-iter">300 iter</span>
+    <span id="hud-dim" class="hidden"></span>
+  </div>
+</div>
+
+<div id="controls-shell">
+  <div id="panel-scroll-rail" aria-hidden="true"><div id="panel-scroll-thumb"></div></div>
+  <div id="controls-resize" title="Drag to resize" aria-hidden="true"></div>
+  <div id="controls-panel">
+    <div id="controls-drag-bar" title="Drag to move · double-tap to put back">
+      <span class="drag-bar-title"><span class="grip-dots" aria-hidden="true">⋮⋮</span> Controls</span>
+      <span class="drag-bar-hint">Drag · 2×Tap Reset</span>
+    </div>
+
+    <!-- ===================== FRACTAL ===================== -->
+    <div class="section-label">Fractal</div>
+    <div class="control-row">
+      <div class="control-header"><span>Fractal Family</span></div>
+      <select id="fractal-select"></select>
+    </div>
+
+    <div class="control-row" id="family-preset-row">
+      <div class="control-header"><span>Presets</span></div>
+      <select id="family-preset"></select>
+    </div>
+    <div id="family-params"></div>
+
+    <div class="btn-grid" id="julia-tools">
+      <button class="action-btn" id="pick-julia-btn" type="button">Pick c₀ on Mandelbrot</button>
+      <button class="action-btn" id="swap-mj-btn" type="button">Show Julia</button>
+    </div>
+
+    <div id="custom-group" class="hidden">
+      <div class="control-row">
+        <div class="control-header"><span>Formula for zₙ₊₁ (in z and c)</span></div>
+        <input type="text" id="custom-math-expr" spellcheck="false" autocomplete="off" autocapitalize="off"
+               placeholder="e.g. z^3 - 0.75z + c   or   exp(z) + c">
+        <div class="btn-grid">
+          <button class="action-btn" id="build-math-btn" type="button">Use Formula</button>
+          <button class="action-btn" id="reset-glsl-btn" type="button">Reset Formula</button>
+        </div>
+      </div>
+      <details class="control-row">
+        <summary>Advanced: edit the GLSL step</summary>
+        <textarea id="custom-glsl-code" spellcheck="false"></textarea>
+        <button class="action-btn" id="apply-glsl-btn" type="button" style="width:100%;margin-top:5px;">Compile GLSL</button>
+      </details>
+      <div id="glsl-status" class="status-note hidden"></div>
+    </div>
+
+    <div id="ifs-group" class="hidden">
+      <div class="control-row">
+        <div class="control-header"><span>Affine IFS Preset</span></div>
+        <select id="affine-preset"></select>
+      </div>
+      <div class="control-row">
+        <div class="control-header"><span>Flame Warp / Curl</span><span class="control-val" id="val-ifs-warp">0.00</span></div>
+        <input type="range" id="param-ifs-warp" min="-1.0" max="1.0" step="0.02" value="0">
+      </div>
+      <div class="control-row">
+        <div class="control-header"><span>Points (millions)</span><span class="control-val" id="val-ifs-points">1.25M</span></div>
+        <input type="range" id="param-ifs-points" min="0.25" max="3.0" step="0.25" value="1.25">
+      </div>
+      <div class="control-row">
+        <div class="control-header"><span>Maps: prob, a, b, c, d, e, f</span></div>
+        <textarea id="affine-maps-editor" spellcheck="false"></textarea>
+        <div class="btn-grid">
+          <button class="action-btn" id="apply-ifs-btn" type="button">Rebuild IFS</button>
+          <button class="action-btn" id="reseed-ifs-btn" type="button">New Random Walk</button>
+        </div>
+        <div id="ifs-status" class="status-note hidden"></div>
+        <select id="ifs-saved"><option value="">My saved maps…</option></select>
+        <div class="save-row"><input type="text" id="ifs-save-name" placeholder="Name to save as" maxlength="40" autocomplete="off"><button class="action-btn" id="ifs-save" type="button">Save</button><button class="action-btn" id="ifs-delete" type="button">Delete</button></div>
+      </div>
+    </div>
+
+    <div id="turtle-group" class="hidden">
+      <div id="turtle-info" class="status-note"></div>
+      <div class="control-row">
+        <div class="control-header"><span>Rules of the Chosen System</span></div>
+        <textarea id="turtle-editor" spellcheck="false" rows="7"></textarea>
+        <div class="btn-grid">
+          <button class="action-btn" id="turtle-apply" type="button">Draw It</button>
+          <button class="action-btn" id="turtle-example" type="button">Undo Edits</button>
+        </div>
+        <div id="turtle-status" class="status-note hidden"></div>
+        <select id="turtle-saved"><option value="">My saved systems…</option></select>
+        <div class="save-row"><input type="text" id="turtle-save-name" placeholder="Name to save as" maxlength="40" autocomplete="off"><button class="action-btn" id="turtle-save" type="button">Save</button><button class="action-btn" id="turtle-delete" type="button">Delete</button></div>
+      </div>
+    </div>
+
+    <div class="control-row" id="iter-row">
+      <div class="control-header"><span>Max Iterations</span><span class="control-val" id="val-iter">300</span></div>
+      <input type="range" id="param-iter" min="50" max="2500" step="10" value="300">
+    </div>
+
+    <!-- ===================== COLOR ===================== -->
+    <div class="section-label">Color, Light &amp; Animation</div>
+    <div class="control-row">
+      <div class="control-header"><span>Color Palette</span></div>
+      <select id="palette-select">
+        <option value="0">Vivid Cosine (Full-Range Glow)</option>
+        <option value="1">Soft Cosine (Pastel Harmonic)</option>
+        <option value="2">Spectral (Prismatic Rainbow)</option>
+        <option value="3">Monochrome (Smooth Cosine)</option>
+        <option value="4">Pure Grayscale (Linear Sawtooth)</option>
+        <option value="5">Zebra (Sharp Black &amp; White)</option>
+        <option value="6">Zebra Duo (Obsidian &amp; Accent)</option>
+        <option value="7">Metallic Chrome (Specular Steel)</option>
+        <option value="8">Metallic Bullion (Tinted Alloy)</option>
+        <option value="9">Metallic Iridescent (Thin-Film)</option>
+        <option value="10">Neon Contour (Electric Bands)</option>
+      </select>
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Band Frequency</span><span class="control-val" id="val-freq">1.50×</span></div>
+      <input type="range" id="param-freq" min="0" max="100" step="0.5" value="43.5">
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Hue Shift</span><span class="control-val" id="val-hue">0°</span></div>
+      <input type="range" id="param-hue" class="hue-slider" min="0" max="360" step="1" value="0">
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Palette Phase</span><span class="control-val" id="val-phase">0.00</span></div>
+      <input type="range" id="param-phase" min="0" max="1" step="0.01" value="0">
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Brightness</span><span class="control-val" id="val-brightness">1.35×</span></div>
+      <input type="range" id="param-brightness" min="0.30" max="2.50" step="0.05" value="1.35">
+    </div>
+    <label class="checkbox-row"><span>3D Relief Lighting</span><input type="checkbox" id="opt-lighting" checked></label>
+    <div class="control-row">
+      <div class="control-header"><span>Relief Strength</span><span class="control-val" id="val-relief">0.65</span></div>
+      <input type="range" id="param-relief" min="0" max="1.5" step="0.05" value="0.65">
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Light Direction</span><span class="control-val" id="val-azimuth">45°</span></div>
+      <input type="range" id="param-azimuth" min="0" max="360" step="1" value="45">
+    </div>
+    <label class="checkbox-row"><span>Edge Glow (Distance Estimate)</span><input type="checkbox" id="opt-de" checked></label>
+    <label class="checkbox-row"><span>Animate Palette Phase</span><input type="checkbox" id="opt-anim-phase"></label>
+    <label class="checkbox-row"><span>Animate Hue Shift</span><input type="checkbox" id="opt-anim-hue"></label>
+    <label class="checkbox-row"><span>Animate Light Direction</span><input type="checkbox" id="opt-anim-light"></label>
+    <label class="checkbox-row hidden" id="row-anim-turn"><span>Animate Relative Turn</span><input type="checkbox" id="opt-anim-turn"></label>
+    <label class="checkbox-row"><span>Reverse Animation Direction</span><input type="checkbox" id="opt-anim-reverse"></label>
+    <div class="control-row">
+      <div class="control-header"><span>Animation Speed</span><span class="control-val" id="val-anim-speed">0.60×</span></div>
+      <input type="range" id="param-anim-speed" min="0.05" max="3.0" step="0.05" value="0.60">
+    </div>
+
+    <!-- ===================== ADD-ON: KALEIDOSCOPE ===================== -->
+    <div id="section-kaleido">
+      <div class="section-label">Add-On: Kaleidoscope</div>
+      <div class="control-row">
+        <div class="control-header"><span>Mirror Symmetry</span></div>
+        <select id="kaleido-pattern">
+          <option value="0">Off</option>
+          <option value="1">Dihedral N-Fold Mirror</option>
+          <option value="2">Hexagonal Crystal (p6m)</option>
+          <option value="3">Equilateral Triangle (p3m1)</option>
+          <option value="4">Square Diamond (p4m)</option>
+          <option value="5">Circle-Mirror Rings</option>
+          <option value="6">Aperiodic Tiling (Penrose…)</option>
+          <option value="7">Hyperbolic Tiling (Circle Limit)</option>
+        </select>
+      </div>
+      <div id="kaleido-controls" class="hidden">
+        <label class="checkbox-row"><span>Touch Moves the Pattern (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode"></label>
+        <div id="tiling-controls" class="hidden">
+          <div class="control-row">
+            <div class="control-header"><span>Tiling</span></div>
+            <select id="tiling-type"></select>
+          </div>
+          <div class="control-row hidden" id="row-tile-shape">
+            <div class="control-header"><span>Shape</span><span class="control-val" id="val-tile-shape">Hat</span></div>
+            <input type="range" id="param-tile-shape" min="-1.5" max="1.5" step="0.01" value="-1">
+            <div class="status-note">Hat at the left, turtle at the right, and a whole family of aperiodic shapes in between.</div>
+          </div>
+          <div class="control-row">
+            <div class="control-header"><span>Tile Size</span><span class="control-val" id="val-tile-size">0.220</span></div>
+            <input type="range" id="param-tile-size" min="0" max="100" step="0.5" value="70">
+          </div>
+          <label class="checkbox-row hidden" id="row-tile-mirror"><span>Use Mirror-Image Tiles</span><input type="checkbox" id="opt-tile-mirror"></label>
+          <label class="checkbox-row"><span>Show Tile Outlines</span><input type="checkbox" id="opt-tile-outline" checked></label>
+          <div class="status-note">Each tile shows the fractal around the view center, turned like the tile. Dragging and zooming move the fractal inside the tiles; hold Shift to move, resize and rotate the tiling itself.</div>
+        </div>
+        <label class="checkbox-row hidden" id="row-fold-outline"><span>Show Mirror Lines</span><input type="checkbox" id="opt-fold-outline"></label>
+        <div class="control-row" id="row-kaleido-n">
+          <div class="control-header"><span id="label-kaleido-n">Mirror Sectors N</span><span class="control-val" id="val-kaleido-n">6</span></div>
+          <input type="range" id="param-kaleido-n" min="2" max="16" step="1" value="6">
+        </div>
+        <div class="control-row" id="row-kaleido-smooth">
+          <div class="control-header"><span>Seam Smoothing</span><span class="control-val" id="val-edge-smooth">0%</span></div>
+          <input type="range" id="param-edge-smooth" min="0" max="100" step="1" value="0">
+        </div>
+        <div id="row-motif" class="hidden"><button class="action-btn wide" id="motif-btn" type="button" style="margin-bottom:5px;">Motif Picture (Escher-Style)…</button></div>
+        <button class="action-btn wide" id="reset-kaleido-center-btn" type="button">Reset Pattern Position</button>
+      </div>
+    </div>
+
+    <!-- ===================== ADD-ON: DROSTE ===================== -->
+    <div id="section-droste">
+      <div class="section-label" id="droste-section-label">Add-On: Droste Spiral Lens</div>
+      <label class="checkbox-row" id="droste-lens-row"><span>Wrap the Fractal in a Droste Spiral</span><input type="checkbox" id="opt-droste-lens"></label>
+      <div id="droste-group" class="hidden">
+        <label class="checkbox-row" id="droste-pat-row"><span>Touch Moves the Pattern (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode2"></label>
+        <div class="control-row" id="droste-motif-row">
+          <div class="control-header"><span>Motif</span></div>
+          <select id="droste-motif">
+            <option value="0">Escher Gallery Frame</option>
+            <option value="1">Checkerboard Portal</option>
+            <option value="2">Concentric Harmonic Rings</option>
+            <option value="3">Loaded Image</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Frame Roundness (Square → Circle)</span><span class="control-val" id="val-droste-round">100%</span></div>
+          <input type="range" id="param-droste-round" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Scale Ratio r₂ / r₁</span><span class="control-val" id="val-droste-scale">2.50</span></div>
+          <input type="range" id="param-droste-scale" min="1.35" max="6.0" step="0.05" value="2.50">
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Spiral Strands (0 = Rings)</span><span class="control-val" id="val-droste-strands">1</span></div>
+          <input type="range" id="param-droste-strands" min="0" max="4" step="1" value="1">
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Seam Smoothing</span><span class="control-val" id="val-droste-smooth">0%</span></div>
+          <input type="range" id="param-droste-smooth" min="0" max="100" step="1" value="0">
+        </div>
+        <label class="checkbox-row"><span>Reverse Spiral Direction</span><input type="checkbox" id="opt-droste-reverse"></label>
+        <label class="checkbox-row hidden" id="row-droste-tiling"><span>Spiral the Whole Tiling</span><input type="checkbox" id="opt-droste-tiling"></label>
+        <div class="btn-grid">
+          <button class="action-btn" id="reset-droste-center-btn" type="button">Reset Pattern &amp; Crosshairs</button>
+          <span class="status-note readout" id="val-crosshair-readout">(0.00, 0.00)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ADD-ON: IMAGE ===================== -->
+    <div id="section-image">
+      <div class="section-label">Add-On: Image Texture</div>
+      <label class="checkbox-row"><span>Paint an Image onto the Fractal</span><input type="checkbox" id="opt-use-image"></label>
+      <div class="control-row">
+        <input type="file" id="image-input" accept="image/*" class="hidden">
+        <button class="action-btn wide" id="image-upload-btn" type="button">Load an Image…</button>
+        <div id="img-status" class="status-note hidden"></div>
+      </div>
+    </div>
+
+    <!-- ===================== PRECISION ===================== -->
+    <div class="section-label">Precision &amp; Speed</div>
+    <div class="control-row">
+      <div class="control-header"><span>Number Precision</span></div>
+      <select id="precision-select">
+        <option value="auto">Auto (switch to DF64 at 2×10⁴×)</option>
+        <option value="fp32">FP32 Single (fastest)</option>
+        <option value="df64">DF64 Double-Float (deep zoom)</option>
+      </select>
+    </div>
+    <div class="control-row">
+      <div class="control-header"><span>Resolution While Moving</span></div>
+      <select id="moveres-select">
+        <option value="auto">Auto (lower only in deep zoom)</option>
+        <option value="full">Always Full</option>
+        <option value="reduced">Always Lower (slow devices)</option>
+      </select>
+    </div>
+    <div class="control-row" title="Keeps the coarser picture drawn while you move, even when you stop. Saved pictures are still full quality.">
+      <div class="control-header"><span>Rough Look When Still</span><span class="control-val" id="val-rough">Off</span></div>
+      <input type="range" id="param-rough" min="0" max="5" step="1" value="0">
+    </div>
+    <label class="checkbox-row"><span>High-DPI (Retina) Rendering</span><input type="checkbox" id="opt-hidpi" checked></label>
+    <div id="backend-info" class="status-note">Starting graphics…</div>
+
+    <!-- ===================== NAVIGATION ===================== -->
+    <div class="section-label">Navigation &amp; Export</div>
+    <label class="checkbox-row" id="orbit-row"><span>Show Orbit of a Tapped Point</span><input type="checkbox" id="opt-orbit"></label>
+    <label class="checkbox-row"><span>Pan &amp; Zoom Inertia</span><input type="checkbox" id="opt-inertia" checked></label>
+    <label class="checkbox-row"><span>Gentle Rotation Inertia</span><input type="checkbox" id="opt-rot-inertia"></label>
+    <div class="btn-grid">
+      <button class="action-btn" id="reset-view-btn" type="button">Reset View (R)</button>
+      <button class="action-btn" id="reset-rot-btn" type="button">Reset Angle (0°)</button>
+      <button class="action-btn" id="export-1x-btn" type="button">Save PNG (1×)</button>
+      <button class="action-btn" id="export-2x-btn" type="button">Save PNG (2×)</button>
+    </div>
+    <button class="action-btn wide" id="pano-btn" type="button" style="margin-top:5px;">Save 360° Panorama</button>
+    <button class="action-btn wide" id="copy-link-btn" type="button" style="margin-top:5px;">Copy Link to This View</button>
+
+    <div class="status-note" style="margin-top:7px;">
+      <strong>Gestures:</strong> drag to pan · pinch or wheel to zoom · double-tap zooms in, two-finger tap zooms out ·
+      right-drag sideways rotates, up or down zooms. Hold Shift for the same moves on a pattern (mirrors, tiling or Droste spiral).
+      Keys: H hide, F full screen, S shot, R reset, Q/E rotate, +/− zoom.
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="ai-dialog" class="hidden" role="dialog" aria-label="Ask AI">
+  <div class="ai-head"><b>Ask AI</b><span id="ai-prov-label"></span><button id="ai-close" class="ai-x" type="button" aria-label="Close">×</button></div>
+  <textarea id="ai-prompt" rows="3" placeholder="Describe what you'd like to see: frost on a window, a nautilus shell, lightning, a fern…"></textarea>
+  <div class="ai-row">
+    <button id="ai-photo-btn" class="action-btn" type="button">Attach Photo…</button>
+    <span id="ai-photo" class="hidden"><img id="ai-photo-img" alt="Attached photo"><button id="ai-photo-x" class="ai-x" type="button" aria-label="Remove the photo">×</button></span>
+    <input type="file" id="ai-photo-input" accept="image/*" class="hidden">
+  </div>
+  <div class="ai-row">
+    <button id="ai-suggest" class="action-btn active" type="button">Suggest Fractals</button>
+    <button id="ai-formula" class="action-btn" type="button" title="Describe a formula in words; the AI writes it into the Custom Formula box">Write a Formula</button>
+    <button id="ai-explain" class="action-btn" type="button">Explain This View</button>
+    <button id="ai-stop" class="action-btn hidden" type="button">Stop</button>
+  </div>
+  <div id="ai-status" class="status-note hidden"></div>
+  <div id="ai-results"></div>
+  <button id="ai-back" class="action-btn wide hidden" type="button">Back to Where I Was</button>
+  <details id="ai-settings"><summary>Settings</summary>
+    <label class="ai-lbl">Provider</label><select id="ai-provider"></select>
+    <div id="ai-key-row"><label class="ai-lbl">API key <span id="ai-key-hint"></span></label>
+      <input type="password" id="ai-key" autocomplete="off" placeholder="paste the key; it stays in this browser"></div>
+    <label class="checkbox-row" id="ai-remember-row"><span>Remember the key on this device</span><input type="checkbox" id="ai-remember" checked></label>
+    <label class="ai-lbl">Model (it must accept pictures)</label>
+    <div class="ai-row nowrap"><input type="text" id="ai-model" autocomplete="off"><button id="ai-list" class="action-btn" type="button">List</button></div>
+    <select id="ai-model-list" class="hidden"></select>
+    <label class="ai-lbl">Address</label><input type="text" id="ai-base" autocomplete="off">
+    <p class="ai-note hidden" id="ai-local-note">Start Ollama with OLLAMA_ORIGINS=* so this page may use it, and choose a vision model (List shows what is installed). Nothing leaves this computer.</p>
+    <p class="ai-note">Keys are shared with Simple Photo when both are opened from the same site. Only your words, the photo you attach, or for an explanation a small screenshot and the settings, are sent.</p>
+    <button id="ai-forget" class="action-btn" type="button">Forget Saved Keys</button>
+  </details>
+</div>
+
+<div id="motif-dialog" class="hidden" role="dialog" aria-label="Motif picture">
+  <div class="ai-head"><b>Motif Picture</b><span style="flex:1"></span><button id="motif-close" class="ai-x" type="button" aria-label="Close">×</button></div>
+  <p class="ai-note" id="motif-what"></p>
+  <ol class="ai-note" style="margin:0; padding-left:18px;">
+    <li><button id="motif-template" class="action-btn" type="button">Download Template</button></li>
+    <li style="margin-top:5px;">Open it in Simple Photo and ask its AI to fill each blue outline, for example: <em>"Draw a lizard in each blue shape, filling it right up to the outline; keep the white around it."</em> Save the result without resizing or cropping.</li>
+    <li style="margin-top:5px;"><button id="motif-load" class="action-btn" type="button">Load the Filled Picture…</button><input type="file" id="motif-file" accept="image/*" class="hidden"></li>
+  </ol>
+  <label class="checkbox-row hidden" id="motif-show-row"><span>Show the motif in the tiles</span><input type="checkbox" id="opt-motif-on"></label>
+  <div id="motif-mismatch" class="status-note hidden">This picture was made for a different tiling. Download a new template for this one.</div>
+  <div id="motif-status" class="status-note hidden"></div>
+  <button id="motif-remove" class="action-btn hidden" type="button">Remove the Picture</button>
+  <p class="ai-note">The tiles keep their exact edges whatever the picture holds: only what lies inside each outline is used. Where the picture does not fill an outline, its background shows.</p>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/turtle.js"></script>
+<script src="js/saved.js"></script>
+<script src="js/state.js"></script>
+<script src="js/tiling.js"></script>
+<script src="js/formula.js"></script>
+<script src="js/shader-common.js"></script>
+<script src="js/shader-fractals.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/ifs.js"></script>
+<script src="js/moire.js"></script>
+<script src="js/pano.js"></script>
+<script src="js/motif.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ask.js"></script>
+<script src="js/dimension.js"></script>
+<script src="js/orbit.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/gestures.js"></script>
+<script src="js/urlstate.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

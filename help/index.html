@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Fractal — Guide</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#f4f6fb">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <h2>Guide Contents</h2>
+    <a class="nav-link" href="#start">1. Getting Started</a>
+    <a class="nav-link" href="#complex">2. Complex Numbers in Ten Minutes</a>
+    <a class="nav-link" href="#iteration">3. Iteration: Sequences That Feed Themselves</a>
+    <a class="nav-link sub" href="#cobweb">Fixed points &amp; cobwebs</a>
+    <a class="nav-link sub" href="#orbits">Orbits in the plane</a>
+    <a class="nav-link" href="#mandelbrot">4. Escape: Mandelbrot &amp; Julia Sets</a>
+    <a class="nav-link" href="#coloring">5. Coloring with Logarithms</a>
+    <a class="nav-link" href="#derivatives">6. Derivatives at Work</a>
+    <a class="nav-link sub" href="#distance">Distance estimation</a>
+    <a class="nav-link sub" href="#lighting">Relief lighting</a>
+    <a class="nav-link" href="#newton">7. Newton's Method Fractals</a>
+    <a class="nav-link" href="#families">8. The Other Families</a>
+    <a class="nav-link sub" href="#custom">Your own formula</a>
+    <a class="nav-link" href="#dimension">9. Self-Similarity &amp; Dimension</a>
+    <a class="nav-link" href="#ifs">10. The Chaos Game &amp; Affine Maps</a>
+    <a class="nav-link" href="#chaos">11. Chaos: Logistic Map &amp; Attractors</a>
+    <a class="nav-link sub" href="#lyapunov">Lyapunov exponents</a>
+    <a class="nav-link" href="#addons">12. Add-Ons: Kaleidoscope, Droste, Image</a>
+    <a class="nav-link" href="#precision">13. Precision: How Deep Can You Zoom?</a>
+    <a class="nav-link" href="#ai">14. Asking AI</a>
+    <a class="nav-link" href="#reference">15. Controls Reference</a>
+    <a class="nav-link" href="#install">16. Install, Offline, License</a>
+  </aside>
+
+  <main id="doc-root">
+    <div class="search-bar">
+      <input id="help-search" type="search" placeholder="Search the guide (e.g. derivative, Julia, fern, pinch)…" autocomplete="off">
+      <button id="prev-hit" type="button" title="Previous match">▲</button>
+      <button id="next-hit" type="button" title="Next match">▼</button>
+      <span id="hit-counter" class="match-count">0 matches</span>
+    </div>
+
+    <h1>Simple Fractal Guide</h1>
+    <p class="subtitle">How the pictures are made, explained for anyone who has taken a first course in calculus.
+    Links marked <strong>Try this</strong> open the app at the exact spot being described.</p>
+
+    <!-- ============================================================ -->
+    <section id="start">
+      <h2>1. Getting Started</h2>
+      <p>Simple Fractal draws mathematical pictures in real time on your graphics chip (GPU). Nothing is sent
+      anywhere; everything runs inside your browser, on a computer, tablet or phone.</p>
+      <h3>What is on the screen</h3>
+      <ul>
+        <li><strong>The picture.</strong> Each pixel stands for one point of a plane. The app does a calculation for
+        every pixel and turns the result into a color.</li>
+        <li><strong>The formula box</strong> (top) shows which fractal you are looking at, its rule, the point at
+        the center of the screen, the magnification, the rotation angle (tap it to straighten the view), the number
+        precision in use (FP32 or DF64, see <a href="#precision">section 13</a>) and the iteration limit. For many families
+        it also shows an estimate of the <strong>fractal dimension</strong> near the pointer, or the Lyapunov exponent
+        there (<a href="#dimension">section 9</a> and <a href="#chaos">section 11</a>). Drag it
+        anywhere; double-click it to put it back.</li>
+        <li><strong>The controls panel</strong> (right). Drag its title bar or any section heading to move it;
+        double-tap the title bar to put it back. On a touch screen a scroll handle appears along its edge.</li>
+        <li><strong>The ☰ button</strong> (top left) hides or shows everything else; the button itself stays. Drag the
+        grip in the panel's bottom-right corner to resize the panel. <strong>Shot</strong> saves a clean full-screen PNG,
+        <strong>AI</strong> asks an AI for fractals or an explanation (<a href="#ai">section 14</a>), <strong>Help</strong> opens this guide, <strong>Full Screen</strong> does what it says (phones that do not
+        support full screen hide this button).</li>
+      </ul>
+      <h3>Moving around</h3>
+      <ul>
+        <li><strong>Pan:</strong> drag with one finger or the mouse.</li>
+        <li><strong>Zoom:</strong> pinch, or use the mouse wheel or trackpad. <strong>Double-tap</strong> zooms in 2.5×
+        on the tapped spot; a quick <strong>two-finger tap</strong> zooms back out.</li>
+        <li><strong>Rotate and zoom with the mouse:</strong> hold the right button and drag sideways to rotate, or up
+        and down to zoom. On touch screens, twist two fingers to rotate.</li>
+        <li><strong>Patterns.</strong> When a pattern is laid over the fractal (mirrors, an aperiodic tiling or the Droste
+        spiral lens) the moves above change the <em>fractal inside the pattern</em>. Hold <kbd>Shift</kbd> and the same
+        moves change the <em>pattern itself</em>: Shift-drag slides it, Shift + wheel resizes it, Shift + right-drag
+        rotates and resizes it. On a touch screen, tick <strong>Touch Moves the Pattern</strong> in the add-on section:
+        then drag, pinch and twist act on the pattern.</li>
+        <li><strong>Address = view.</strong> The address bar always holds the current view, so a bookmark brings you
+        back to it. <em>Copy Link to This View</em> (bottom of the panel) copies it for sharing.</li>
+      </ul>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=0&amp;x=-0.5&amp;y=0&amp;z=1" target="simple-fractal-app">open the
+      Mandelbrot set</a>, then double-tap anywhere on the fuzzy edge of the black shape a few times. The edge never
+      gets smooth, no matter how far you go. That endless detail is what makes it a fractal.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="complex">
+      <h2>2. Complex Numbers in Ten Minutes</h2>
+      <p>Most of the pictures live in the <em>complex plane</em>. If you have not met complex numbers, here is
+      everything you need, and no more.</p>
+
+      <h3>A complex number is a point</h3>
+      <p>A complex number <span class="m">z = x + i y</span> is just the point <span class="m">(x, y)</span> of the
+      plane. <span class="m">x</span> is its <em>real part</em> (horizontal axis) and <span class="m">y</span> its
+      <em>imaginary part</em> (vertical axis). The symbol <span class="m">i</span> is a number defined by one rule:</p>
+      <div class="math">i² = −1</div>
+      <p>No real number squares to −1, which is why <span class="m">i</span> gets its own axis. Every pixel on the
+      screen is one complex number; the formula box shows the one at the center.</p>
+
+      <h3>Adding is sliding</h3>
+      <p>Add the parts separately: <span class="m">(1 + 2i) + (3 − i) = 4 + i</span>. Geometrically, adding
+      <span class="m">c</span> slides every point by the same arrow, exactly like adding vectors.</p>
+
+      <h3>Multiplying is rotating and stretching</h3>
+      <p>Multiply out with ordinary algebra and replace <span class="m">i²</span> by −1:</p>
+      <div class="math">(a + bi)(c + di) = (ac − bd) + (ad + bc) i</div>
+      <p>The geometry is much more useful than the algebra. Describe a point by its distance from the origin, the
+      <em>modulus</em> <span class="m">|z| = √(x² + y²)</span>, and its angle from the positive real axis, the
+      <em>argument</em> <span class="m">θ</span>. Then:</p>
+      <div class="math">|z·w| = |z|·|w|  and  angle(z·w) = angle(z) + angle(w)</div>
+      <p>Lengths multiply and angles add. Multiplying by <span class="m">i</span> (length 1, angle 90°) turns the
+      plane a quarter turn. Squaring a number <strong>squares its length and doubles its angle</strong>. That one
+      fact drives the Mandelbrot set: points outside the unit circle get flung outward when squared, points inside get
+      pulled in, and all of them get spun around.</p>
+
+      <div class="figure">
+        <canvas id="fig-square" width="560" height="420"></canvas>
+        <div class="readout" id="fig-square-readout"></div>
+        <div class="caption">Drag the orange point z. The red point is z². Watch the angle double and the length
+        square. The dashed circle is |z| = 1.</div>
+      </div>
+
+      <h3>Polar form, and the exponential</h3>
+      <p>With modulus <span class="m">r</span> and angle <span class="m">θ</span>, a point is
+      <span class="m">z = r(cos θ + i sin θ)</span>. Euler's formula packs this into an exponential:</p>
+      <div class="math">e<sup>iθ</sup> = cos θ + i sin θ,  so  z = r·e<sup>iθ</sup></div>
+      <p>The rule “angles add when you multiply” is then just the exponent rule
+      <span class="m">e<sup>iα</sup>·e<sup>iβ</sup> = e<sup>i(α+β)</sup></span>. Its inverse, the complex logarithm
+      <span class="m">ln z = ln r + iθ</span>, turns lengths into a horizontal position and angles into a vertical
+      position. The Droste spirals in <a href="#addons">section 12</a> are built on exactly this.</p>
+
+      <h3>Two more pieces of notation</h3>
+      <ul>
+        <li><strong>Conjugate:</strong> <span class="m">z̄ = x − iy</span>, the mirror image across the real axis.
+        (The Tricorn fractal squares <span class="m">z̄</span> instead of <span class="m">z</span>.)</li>
+        <li><strong>Derivatives</strong> work as you already know: <span class="m">d/dz (z²) = 2z</span>,
+        <span class="m">d/dz (zⁿ) = n zⁿ⁻¹</span>, and the product, quotient and chain rules all hold.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="iteration">
+      <h2>3. Iteration: Sequences That Feed Themselves</h2>
+      <p>In calculus you studied sequences such as <span class="m">aₙ = 1/n</span> and asked whether they converge.
+      Fractals come from <em>recursive</em> sequences: pick a rule <span class="m">f</span> and a starting value, then
+      feed each output back in:</p>
+      <div class="math">z₀ given,  zₙ₊₁ = f(zₙ)</div>
+      <p>The list <span class="m">z₀, z₁, z₂, …</span> is called the <em>orbit</em> of the starting point. Every
+      escape-time fractal asks one question of each pixel's orbit: <strong>does it stay bounded, or does it run off to
+      infinity?</strong></p>
+
+      <h3 id="cobweb">Start on the real line: fixed points and cobwebs</h3>
+      <p>Take the real rule <span class="m">f(x) = x² + c</span> with a real constant <span class="m">c</span>. A
+      <em>fixed point</em> is a value that maps to itself, <span class="m">f(x*) = x*</span>; graphically, a place
+      where the parabola crosses the line <span class="m">y = x</span>. Solving <span class="m">x² − x + c = 0</span>
+      gives <span class="m">x* = (1 ± √(1 − 4c)) / 2</span>, real only when <span class="m">c ≤ 1/4</span>.</p>
+      <p>Whether nearby orbits are pulled into a fixed point is a derivative test. By the Mean Value Theorem,</p>
+      <div class="math">|xₙ₊₁ − x*| = |f(xₙ) − f(x*)| = |f′(ξ)|·|xₙ − x*|  for some ξ between xₙ and x*</div>
+      <p>so near <span class="m">x*</span> the distance shrinks by about <span class="m">|f′(x*)|</span> each step.
+      The fixed point <strong>attracts</strong> if <span class="m">|f′(x*)| &lt; 1</span> and <strong>repels</strong>
+      if <span class="m">|f′(x*)| &gt; 1</span>. Here <span class="m">f′(x*) = 2x*</span>, and working through the
+      inequality shows the smaller fixed point attracts exactly when <span class="m">−3/4 &lt; c &lt; 1/4</span>.</p>
+      <p>A <em>cobweb plot</em> draws the orbit: go up to the parabola, across to the diagonal, up to the parabola again.
+      Move the slider below through these values of <span class="m">c</span>:</p>
+      <ul>
+        <li><span class="m">c = 0.2</span>: the orbit spirals into a fixed point.</li>
+        <li><span class="m">c = 0.3</span>: no fixed point exists (the parabola is above the line), so the orbit escapes.</li>
+        <li><span class="m">c = −1</span>: the fixed point has become repelling; the orbit settles into a
+        <em>2-cycle</em> instead, bouncing between 0 and −1.</li>
+        <li><span class="m">c ≈ −1.3</span>: a 4-cycle. The cycles keep doubling until about
+        <span class="m">c ≈ −1.4012</span>, after which the orbit wanders chaotically.</li>
+        <li><span class="m">c &lt; −2</span>: the orbit escapes again.</li>
+      </ul>
+      <div class="figure">
+        <canvas id="fig-cobweb" width="560" height="420"></canvas>
+        <div class="controls">
+          <label>c = <input type="range" id="cob-c" min="-2.2" max="0.4" step="0.005" value="0.2"> <span id="cob-c-val">0.200</span></label>
+          <label>x₀ = <input type="range" id="cob-x0" min="-2" max="2" step="0.01" value="0"> <span id="cob-x0-val">0.00</span></label>
+        </div>
+        <div class="readout" id="fig-cobweb-readout"></div>
+        <div class="caption">Cobweb plot of xₙ₊₁ = xₙ² + c. Blue: y = x² + c. Gray: y = x. Orange: the orbit.</div>
+      </div>
+      <p>The interval of <span class="m">c</span> values whose orbit from <span class="m">x₀ = 0</span> stays bounded
+      is <span class="m">[−2, 1/4]</span>. That interval is exactly where the Mandelbrot set crosses the real axis, and the
+      stretch <span class="m">−3/4 &lt; c &lt; 1/4</span> where the fixed point attracts is where its big heart-shaped
+      body (the <em>main cardioid</em>) crosses it.</p>
+
+      <h3 id="orbits">Orbits in the plane</h3>
+      <p>Now let <span class="m">z</span> and <span class="m">c</span> be complex. Turn on <strong>Show Orbit of a
+      Tapped Point</strong> (Navigation section) and tap anywhere: the app draws <span class="m">z₀, z₁, z₂, …</span>
+      as a path and tells you whether it escapes, converges to a fixed point, or settles into a cycle.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=0&amp;x=-0.5&amp;y=0&amp;z=1" target="simple-fractal-app">open the
+      Mandelbrot set</a>, turn on the orbit viewer, and tap inside the main body (a fixed point), inside the round disk to
+      its left (a 2-cycle), inside the small bulb on top (a 3-cycle), and just outside the black shape (escape).</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="mandelbrot">
+      <h2>4. Escape: Mandelbrot and Julia Sets</h2>
+      <h3>When can we stop and say “it escapes”?</h3>
+      <p>We cannot compute infinitely many terms, so we need a test that guarantees divergence. Here it is: if
+      <span class="m">|z| &gt; 2</span> and <span class="m">|z| ≥ |c|</span>, then by the triangle inequality</p>
+      <div class="math">|z² + c| ≥ |z|² − |c| ≥ |z|² − |z| = |z|·(|z| − 1)</div>
+      <p>and <span class="m">|z| − 1 &gt; 1</span>, so the next term is larger by a factor greater than 1, and that
+      factor itself grows. The orbit must go to infinity. Any radius of at least 2 works as an <em>escape radius</em>
+      (as long as it also exceeds <span class="m">|c|</span>). The app uses 16, for reasons explained in the next section.</p>
+      <h3>Two sets from one formula</h3>
+      <table>
+        <tr><th></th><th>Mandelbrot set</th><th>Julia set</th></tr>
+        <tr><td>Rule</td><td><span class="m">zₙ₊₁ = zₙ² + c</span></td><td><span class="m">zₙ₊₁ = zₙ² + c₀</span></td></tr>
+        <tr><td>Each pixel is…</td><td>the constant <span class="m">c</span></td><td>the starting point <span class="m">z₀</span></td></tr>
+        <tr><td>Fixed</td><td>start <span class="m">z₀ = 0</span></td><td>constant <span class="m">c₀</span> (slider)</td></tr>
+      </table>
+      <p>The black regions are points whose orbits never escape within the iteration limit. The Mandelbrot set is a
+      map of all the Julia sets: when <span class="m">c₀</span> lies inside the Mandelbrot set, the Julia set is one
+      connected piece; when it lies outside, the Julia set shatters into dust. Use <strong>Pick c₀ on Mandelbrot</strong>
+      and tap a point to see its Julia set.</p>
+      <div class="try"><strong>Try this:</strong> compare Julia sets just inside and just outside the Mandelbrot set
+      on the real axis:
+      <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=0.25&amp;p_cy=0" target="simple-fractal-app">c₀ = 0.25</a> (the “cauliflower”),
+      <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=0.26&amp;p_cy=0" target="simple-fractal-app">c₀ = 0.26</a>,
+      <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=0.4&amp;p_cy=0" target="simple-fractal-app">c₀ = 0.4</a> (dust).
+      Then two classics: <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=-0.123&amp;p_cy=0.745" target="simple-fractal-app">Douady's rabbit</a>
+      and the <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=0&amp;p_cy=1" target="simple-fractal-app">dendrite</a> (c₀ = i).</div>
+      <div class="try"><strong>Places to visit in the Mandelbrot set:</strong>
+      <a href="../index.html#f=0&amp;x=-0.7453&amp;y=0.1127&amp;z=150&amp;it=600" target="simple-fractal-app">Seahorse Valley</a> ·
+      <a href="../index.html#f=0&amp;x=0.285&amp;y=0.012&amp;z=40&amp;it=500" target="simple-fractal-app">Elephant Valley</a> ·
+      <a href="../index.html#f=0&amp;x=-1.7549&amp;y=0&amp;z=60&amp;it=800" target="simple-fractal-app">a miniature copy of the whole set</a> on the
+      left antenna.</div>
+      <h3>Max Iterations</h3>
+      <p>A point that has not escaped after <em>N</em> steps is colored as if it never will. Near the boundary some
+      orbits take thousands of steps to escape, so when you zoom deep, raise <strong>Max Iterations</strong> or the
+      fine filaments turn into black blobs. Higher limits cost time, since every pixel runs the loop up to
+      <em>N</em> times.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="coloring">
+      <h2>5. Coloring with Logarithms</h2>
+      <p>The simplest coloring uses <span class="m">n</span>, the step at which the orbit first leaves the escape
+      circle. Because <span class="m">n</span> is a whole number, that gives visible stripes (“bands”). To blend them,
+      we want a fractional escape count. Logarithms supply it.</p>
+      <p>Once <span class="m">|z|</span> is large, the <span class="m">+c</span> hardly matters, so
+      <span class="m">|zₙ₊₁| ≈ |zₙ|²</span>. Take logarithms twice:</p>
+      <div class="math">ln|zₙ₊₁| ≈ 2 ln|zₙ|  ⇒  log₂(ln|zₙ₊₁|) ≈ log₂(ln|zₙ|) + 1</div>
+      <p>So <span class="m">log₂ ln|zₙ|</span> grows by exactly 1 per step, just like <span class="m">n</span> does.
+      Subtracting it cancels the jump at each band boundary and leaves a smooth number:</p>
+      <div class="math">ν = n + 1 − log₂(log₂|zₙ|)</div>
+      <p>This is the “height” the app colors with. The approximation <span class="m">|z|² + c ≈ |z|²</span> improves
+      as <span class="m">|z|</span> grows, which is why the app uses escape radius 16 instead of 2: the seams between
+      bands vanish.</p>
+      <p>The color controls act on <span class="m">ν</span>: <strong>Band Frequency</strong> multiplies it (more or
+      fewer color cycles), <strong>Palette Phase</strong> shifts it along the color cycle, and <strong>Hue
+      Shift</strong> rotates every color around the color wheel.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="derivatives">
+      <h2>6. Derivatives at Work</h2>
+      <h3 id="distance">The chain rule finds the edges (distance estimation)</h3>
+      <p>How sensitive is <span class="m">zₙ</span> to a small change in <span class="m">c</span>? That is the
+      derivative <span class="m">dzₙ/dc</span>, and the chain rule computes it alongside the orbit. Differentiate
+      <span class="m">zₙ₊₁ = zₙ² + c</span> with respect to <span class="m">c</span>:</p>
+      <div class="math">dzₙ₊₁/dc = 2 zₙ · dzₙ/dc + 1,   dz₀/dc = 0</div>
+      <p>Each step costs one extra complex multiply. Near the boundary of the set, tiny changes in
+      <span class="m">c</span> decide between escaping and not escaping, so this derivative becomes enormous.</p>
+      <p>Combining the two gives an estimate of how far the pixel is from the set:</p>
+      <div class="math">d ≈ ½ · |zₙ| · ln|zₙ| / |dzₙ/dc|</div>
+      <p>The idea will look familiar. The function <span class="m">G(c) ≈ ln|zₙ| / 2ⁿ</span> (the “escape potential”)
+      is zero on the set and positive outside. Its value divided by the size of its gradient,
+      <span class="m">G/|∇G|</span>, is the distance a single Newton's-method step would travel to reach
+      <span class="m">G = 0</span>. Plugging in <span class="m">G</span> gives the formula above. (A theorem of complex
+      analysis guarantees the true distance is within a small constant factor of it.)</p>
+      <p>The <strong>Edge Glow</strong> option brightens pixels whose estimated distance is smaller than a few pixel
+      widths. That is how filaments thinner than a pixel stay visible instead of vanishing between samples.</p>
+
+      <h3 id="lighting">Gradients make it look 3D (relief lighting)</h3>
+      <p>Think of the smooth count <span class="m">ν</span> (or the brightness of an image) as a height
+      <span class="m">h(x, y)</span> over the screen. The partial derivatives <span class="m">∂h/∂x</span> and
+      <span class="m">∂h/∂y</span> give the slope, and the vector <span class="m">(−∂h/∂x, −∂h/∂y, 1)</span> is
+      perpendicular to that surface (its <em>normal</em>). Light hitting a surface head-on looks bright; light grazing it
+      looks dim. The brightness factor is the dot product of the unit normal with the direction to the light
+      (Lambert's cosine law), plus a small shiny highlight.</p>
+      <p>The GPU gets <span class="m">∂h/∂x</span> and <span class="m">∂h/∂y</span> for free by comparing neighboring
+      pixels, a finite-difference approximation. For the <span class="m">z²</span> families the app uses something
+      better: the exact gradient direction of the escape potential, <span class="m">zₙ / (dzₙ/dc)</span>, from the
+      same derivative used for the edge glow. <strong>Light Direction</strong> moves the light around the compass;
+      <strong>Relief Strength</strong> exaggerates the slopes.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="newton">
+      <h2>7. Newton's Method Fractals</h2>
+      <p>You met Newton's method for solving <span class="m">g(x) = 0</span>:</p>
+      <div class="math">xₙ₊₁ = xₙ − g(xₙ) / g′(xₙ)</div>
+      <p>It works just as well with complex numbers. Apply it to <span class="m">g(z) = z³ − 1</span>, whose three roots
+      are <span class="m">1</span> and <span class="m">−½ ± (√3/2) i</span>, evenly spaced on the unit circle:</p>
+      <div class="math">zₙ₊₁ = zₙ − (zₙ³ − 1) / (3zₙ²)</div>
+      <p>Start from each pixel and color it by <em>which</em> root the iteration reaches (the hue) and <em>how many
+      steps</em> it takes (the shading). Near a root, Newton's method converges fast and the regions are calm. But the
+      three regions (<em>basins of attraction</em>) meet in a fractal boundary: wherever two basins touch, the third is
+      there too, in infinitely many smaller and smaller pieces. In 1879 Arthur Cayley asked which root Newton's method
+      finds in the complex plane; these pictures are the answer, and they show why he found the problem so hard.</p>
+      <p><strong>Relaxation a</strong> replaces the step with <span class="m">zₙ − a·g/g′</span>.
+      <span class="m">a = 1</span> is ordinary Newton; other values under- or over-shoot, which changes the boundary.
+      The <strong>Nova</strong> fractal adds <span class="m">+c</span> to each Newton step and uses the pixel as
+      <span class="m">c</span>, much as the Mandelbrot set does for <span class="m">z²</span>.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=7" target="simple-fractal-app">the
+      Newton fractal</a>, then the same with <a href="../index.html#f=7&amp;p_a=1.5" target="simple-fractal-app">relaxation
+      a = 1.5</a>. Then <a href="../index.html#f=8" target="simple-fractal-app">Nova</a>: zoom along its boundary and
+      look for small Mandelbrot-like shapes.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="families">
+      <h2>8. The Other Families</h2>
+      <table>
+        <tr><th>Family</th><th>Rule</th><th>What changes</th></tr>
+        <tr><td>Burning Ship</td><td><span class="m">(|Re z| + i|Im z|)² + c</span></td><td>Absolute values fold the plane before squaring, giving sharp ridges and a ship-like silhouette.</td></tr>
+        <tr><td>Tricorn</td><td><span class="m">z̄² + c</span></td><td>Squaring the conjugate reverses the spin, giving three-fold symmetry.</td></tr>
+        <tr><td>Celtic</td><td><span class="m">|Re(z²)| + i·Im(z²) + c</span></td><td>Folds only the real part, giving knot-like patterns.</td></tr>
+        <tr><td>Multibrot</td><td><span class="m">zᵈ + c</span></td><td>Exponent <em>d</em>: the set has <em>d − 1</em> fold symmetry. Non-integer <em>d</em> shows a seam where the angle wraps around.</td></tr>
+        <tr><td>Phoenix</td><td><span class="m">zₙ² + c₀ + p·zₙ₋₁</span></td><td>Each step remembers the previous term, like a second-order recurrence (compare <span class="m">aₙ₊₁ = aₙ + aₙ₋₁</span>).</td></tr>
+        <tr><td>Magnet I</td><td><span class="m">((z² + c − 1)/(2z + c − 2))²</span></td><td>A ratio of polynomials from a physics model of magnetism; many orbits either escape or settle at <span class="m">z = 1</span>.</td></tr>
+        <tr><td>Kaleidoscopic IFS</td><td>fold, scale, twist</td><td>Folds every point into one wedge, then stretches it away from a corner. Produces Sierpinski triangles and snowflakes (<a href="#dimension">section 9</a>).</td></tr>
+        <tr><td>Apollonian Gasket</td><td>circle inversion</td><td>Repeatedly reflects points through circles (<span class="m">p → c + r²(p − c)/|p − c|²</span>), filling the gaps between touching circles with ever smaller circles.</td></tr>
+        <tr><td>Kleinian Limit Set</td><td><span class="m">z + 2</span>, <span class="m">1/(−z + μ)</span></td><td>The pattern left behind by two transformations used over and over: the “Indra's Pearls” of Mumford, Series and Wright.</td></tr>
+      </table>
+
+      <h3 id="custom">Your own formula</h3>
+      <p>Choose <strong>Custom Formula</strong> and type the right-hand side of <span class="m">zₙ₊₁ = …</span> in
+      terms of <span class="m">z</span> and <span class="m">c</span> (the pixel), starting from
+      <span class="m">z₀ = 0</span>. Press Enter or <strong>Use Formula</strong>.</p>
+      <table>
+        <tr><th>You can use</th><th>Examples</th></tr>
+        <tr><td>Numbers, <code>z</code>, <code>c</code>, <code>i</code>, <code>pi</code>, <code>e</code></td><td><code>z^2 + c</code>, <code>z^2 + c + 0.3i</code></td></tr>
+        <tr><td><code>+ − * /</code> and powers <code>^</code> (any power, even complex)</td><td><code>z^3 - 0.75z + c</code>, <code>z^2.5 + c</code>, <code>z^c + c</code></td></tr>
+        <tr><td>Implied multiplication</td><td><code>2z</code>, <code>(z+1)(z-1) + c</code></td></tr>
+        <tr><td><code>sin cos tan exp log sqrt sinh cosh conj</code></td><td><code>exp(z) + c</code>, <code>sin(z)/z + c</code>, <code>conj(z)^2 + c</code></td></tr>
+      </table>
+      <p>Behind the scenes the formula is turned into GPU code that carries every value <em>together with its
+      derivative</em>, applying the sum, product, quotient and chain rules step by step (this is called
+      <em>automatic differentiation</em> with <em>dual numbers</em>). That is how the edge glow and lighting of
+      <a href="#derivatives">section 6</a> work for any formula you type. Formulas that use <code>conj</code> are not
+      differentiable in the complex sense, so their glow is only approximate. The <em>Advanced</em> box shows the
+      generated GLSL, which you can edit directly.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="dimension">
+      <h2>9. Self-Similarity and Dimension</h2>
+      <p>Cut a line segment into halves and you get 2 copies at scale ½. A square gives 4 copies at scale ½, a cube 8.
+      In each case <span class="m">N = (1/r)ᴰ</span>, where <span class="m">D</span> is the dimension. Solve for
+      <span class="m">D</span>:</p>
+      <div class="math">D = ln N / ln(1/r)</div>
+      <p>Apply the same formula to shapes made of copies of themselves:</p>
+      <ul>
+        <li><strong>Sierpinski triangle:</strong> 3 copies at scale ½, so <span class="m">D = ln 3 / ln 2 ≈ 1.585</span>.
+        More than a curve, less than an area.</li>
+        <li><strong>Koch curve:</strong> 4 copies at scale ⅓, so <span class="m">D = ln 4 / ln 3 ≈ 1.262</span>.
+        Each stage multiplies the length by 4/3, so the length tends to infinity, yet the curve stays inside a bounded region.</li>
+        <li><strong>The boundary of the Mandelbrot set</strong> has dimension exactly 2 (Shishikura, 1998): a curve so
+        wiggly it is as “thick” as an area.</li>
+      </ul>
+      <h3>Measuring dimension: the readout</h3>
+      <p>For shapes that are not neat copies of themselves, the dimension is measured instead. <em>Box counting</em>: cover the
+      shape with boxes of side <span class="m">ε</span> and count how many, <span class="m">N(ε)</span>, it touches. Then
+      <span class="m">N(ε) ≈ C·ε<sup>−D</sup></span>, so a plot of <span class="m">ln N</span> against
+      <span class="m">ln(1/ε)</span> is a straight line of slope <span class="m">D</span>. <em>Mass–radius</em>: around a point of the
+      shape, count the points of the shape within distance <span class="m">ε</span>; that count grows like
+      <span class="m">ε<sup>D</sup></span>. The app does this live: rest the pointer (or tap) on the picture and the formula box shows
+      <strong>dim ≈ …</strong>.</p>
+      <ul>
+        <li>Mandelbrot, Julia, Burning Ship, Tricorn, Celtic and Multibrot: box counting of the set's boundary in a
+        128-pixel square around the pointer, at the current zoom.</li>
+        <li>Affine IFS and the attractors: mass–radius, averaged over a few orbit points next to the pointer.</li>
+        <li>Turtle graphics curves: the same mass–radius estimate along the curve.</li>
+        <li>Logistic map: box counting of the attractor for the <span class="m">r</span> under the pointer.</li>
+      </ul>
+      <p>These are estimates over only two or three factors of ten in scale, so expect the second decimal to wander,
+      and expect local values to differ from the textbook number, which is an average over the whole shape (Hénon
+      attractor about 1.26). Resolution also matters: at zoom 1 the Mandelbrot boundary looks like an ordinary curve and
+      reads close to 1; zoom deep near its filaments and the reading rises, though it never reaches the true value, 2, at any zoom a screen can show. Sierpinski-type
+      shapes, being exactly self-similar, read close to 1.585 anywhere.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=12" target="simple-fractal-app">open the
+      Kaleidoscopic IFS</a> (a Sierpinski triangle) and zoom into any corner: you will find the whole triangle again at
+      half the size, then a quarter, forever. Try the presets and the <strong>Fold Twist Angle</strong>.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="ifs">
+      <h2>10. The Chaos Game and Affine Maps</h2>
+      <p>The <strong>Affine IFS</strong> family builds pictures a completely different way. Instead of testing each
+      pixel, it plays a game of chance:</p>
+      <ol>
+        <li>Start with any point.</li>
+        <li>Pick one of a few rules at random (each with its own probability) and move the point with it.</li>
+        <li>Repeat a million times, counting how often each pixel is visited.</li>
+      </ol>
+      <p>Each rule is an <em>affine map</em>, a linear map plus a shift, the same kind of formula as a change of
+      coordinates:</p>
+      <div class="math">x′ = a·x + b·y + e,   y′ = c·x + d·y + f</div>
+      <p>The number <span class="m">ad − bc</span> (the determinant) is the factor by which the map scales areas, and
+      when it is negative the map also mirrors. If every map shrinks distances (a <em>contraction</em>), there is exactly
+      one shape, the <em>attractor</em>, that is made of shrunken copies of itself, one per map, and the random walk is
+      pulled onto it no matter where it starts. (This is the contraction mapping theorem, the same idea that makes the
+      fixed-point iteration of <a href="#cobweb">section 3</a> converge.) The app skips the first few steps while the
+      point is still traveling to the attractor.</p>
+      <h3>Reading the Barnsley fern</h3>
+      <table>
+        <tr><th>prob</th><th>a, b, c, d, e, f</th><th>What it draws</th></tr>
+        <tr><td>0.01</td><td>0, 0, 0, 0.16, 0, 0</td><td>Squashes everything onto a short vertical segment: the stem.</td></tr>
+        <tr><td>0.85</td><td>0.85, 0.04, −0.04, 0.85, 0, 1.6</td><td>The whole fern shrunk to 85%, tilted slightly and lifted: each smaller frond up the stalk.</td></tr>
+        <tr><td>0.07</td><td>0.20, −0.26, 0.23, 0.22, 0, 1.6</td><td>A small rotated copy: the lowest left leaflet.</td></tr>
+        <tr><td>0.07</td><td>−0.15, 0.28, 0.26, 0.24, 0, 0.44</td><td>A small mirrored copy (determinant &lt; 0): the lowest right leaflet.</td></tr>
+      </table>
+      <p>The probabilities only control how evenly the points spread; a good rule of thumb is to make them roughly
+      proportional to <span class="m">|ad − bc|</span>. Edit the numbers in the <strong>Maps</strong> box and press
+      <strong>Rebuild IFS</strong>; probabilities are rescaled to add up to 1, and you are warned about any map that does
+      not shrink areas. <strong>Flame Warp</strong> adds a nonlinear swirl after each map, turning crisp shapes into
+      “fractal flames.” <strong>New Random Walk</strong> starts a different random sequence.</p>
+      <p><strong>Saving your own maps.</strong> Type a name under the Maps box and press <strong>Save</strong>. The maps
+      (and the Flame Warp) join the <em>My saved maps</em> list, which is kept in this browser; choose one to load it, or
+      <strong>Delete</strong> it. A different browser or device has its own list. A link you copy from the address bar
+      carries edited maps, so it also works for sharing. The <em>Latin Cross of Five Crosses</em> preset is five maps of
+      ratio 1/3, each a copy of the whole turned 0°, 90°, 180° or −90°: the same set as the turtle version in the
+      L-systems section below, with dimension <span class="m">ln 5 / ln 3 ≈ 1.46</span>.</p>
+      <div class="try"><strong>Try this:</strong>
+      <a href="../index.html#f=16&amp;ifs=fern" target="simple-fractal-app">the fern</a>, then change 0.85 in the second
+      row to 0.75 and rebuild. Also try the
+      <a href="../index.html#f=16&amp;ifs=dragon" target="simple-fractal-app">Heighway dragon</a>: two maps, each a
+      rotation (by 45° and 135°) combined with shrinking by 1/√2.</div>
+      <h3 id="turtle">Turtle graphics: L-systems</h3>
+      <p>A third way to make a fractal is to <em>rewrite a string</em>. Start with a short word and replace its letters by
+      longer words, again and again. Then let a “turtle” walk along the final word, drawing as it goes. The
+      <strong>Turtle Graphics</strong> family does this. The <strong>System</strong> slider chooses one of a dozen classics
+      (and sets an iteration count that suits it), <strong>Iterations</strong> is the number of rewriting rounds, and
+      <strong>Line Width</strong> is the pen. The curve is colored by how far along the path each piece is, so you can
+      follow the turtle from start to finish.</p>
+      <h4>The parts of a system</h4>
+      <ul>
+        <li><strong>The axiom</strong> is the starting word, before any rewriting. It is what you get at iteration 0, and
+        every later picture grows from it. Often it is just <span class="m">F</span> (one step forward), but it can be a
+        whole figure: the Koch snowflake starts from <span class="m">F++F++F</span>, a triangle.</li>
+        <li><strong>The rules</strong> say what each letter becomes in every round, all letters at once. The rule
+        <span class="m">F -&gt; F+F-F</span> means: replace every <span class="m">F</span> by <span class="m">F+F-F</span>.
+        A letter with no rule (like <span class="m">+</span> and <span class="m">-</span>) is copied unchanged. Write one
+        rule per line, with no spaces inside the replacement.</li>
+        <li><strong>The angle</strong> is how far <span class="m">+</span> and <span class="m">-</span> turn the turtle, in
+        degrees. Most systems use one angle only (60° for triangles and hexagons, 90° for squares).</li>
+        <li><strong>The turtle’s orders</strong> are the letters in the final word:
+          <table>
+            <tr><th>Letter</th><th>The turtle…</th></tr>
+            <tr><td><span class="m">F</span> (and <span class="m">G</span>)</td><td>steps forward one step, drawing a line</td></tr>
+            <tr><td><span class="m">f</span> (and <span class="m">g</span>)</td><td>steps forward one step without drawing</td></tr>
+            <tr><td><span class="m">+</span> / <span class="m">-</span></td><td>turns left / right by the angle</td></tr>
+            <tr><td><span class="m">|</span></td><td>turns around (180°)</td></tr>
+            <tr><td><span class="m">[</span></td><td>remembers its place and heading</td></tr>
+            <tr><td><span class="m">]</span></td><td>jumps back to the place remembered by the matching <span class="m">[</span> (this is how branches grow: whatever is drawn inside the brackets is a side branch)</td></tr>
+            <tr><td>any other letter</td><td>does nothing when drawing, but can still have a rule. It is a placeholder that only exists to be rewritten (like <span class="m">X</span> in the dragon and the plant).</td></tr>
+          </table></li>
+        <li><strong>Optional lines:</strong> <span class="m">start: 90</span> sets the heading at the beginning (0 is east,
+        90 is up; the default is 0), and <span class="m">draw: AB</span> says which letters draw instead of
+        <span class="m">F</span> and <span class="m">G</span> (the Sierpinski arrowhead and the Gosper curve use
+        <span class="m">A</span> and <span class="m">B</span>). Lines starting with <span class="m">#</span> are comments.</li>
+      </ul>
+      <h4>Worked example: the Koch snowflake</h4>
+      <p>Axiom <span class="m">F++F++F</span>, angle 60°, rule <span class="m">F -&gt; F-F++F-F</span>. Iteration 0 is the
+      axiom itself: go forward, turn left 120° (two <span class="m">+</span> of 60°), forward, turn again, forward: a
+      triangle. Iteration 1 replaces each <span class="m">F</span> by <span class="m">F-F++F-F</span>: a straight step becomes
+      a step, a right turn of 60°, a step, a left turn of 120°, a step, a right turn of 60°, a step. That is a bump on
+      each side, and it ends at the same place the single step would have, only the path now has four pieces, each one
+      third as long. Each further round puts a bump on every piece. After <em>n</em> rounds there are
+      <span class="m">3·4ⁿ</span> pieces and the length grows like <span class="m">(4/3)ⁿ</span> without limit, while the
+      curve still fits in a finite box: the dimension is <span class="m">ln 4 / ln 3 ≈ 1.26</span>.</p>
+      <p>The app fits the picture to the window, so you never set a step length. What matters is the idea above: for a
+      <em>self-similar</em> curve, the replacement for a piece must end where the piece would have ended, after
+      <span class="m">k</span> times its length, so that the new pieces are <span class="m">1/k</span> as long
+      (<span class="m">k</span> = 3 for the Koch curve).</p>
+      <h4>Worked example: a cross made of five crosses</h4>
+      <p>To build a Latin cross whose five parts are smaller Latin crosses, one third the size (a fractal of dimension
+      <span class="m">ln 5 / ln 3 ≈ 1.46</span>), draw it as a stem of three steps from the foot to the head, with the
+      crossbar two steps up. Each step then becomes a small cross. The rule below goes up the stem: the first
+      <span class="m">F</span> is the piece at the bottom, upright; <span class="m">f</span> moves on up to the crossbar
+      without drawing; <span class="m">[|F]</span> turns around and draws the piece just below the crossbar, pointing down;
+      <span class="m">[+F]</span> and <span class="m">[-F]</span> are the left and right arms; the last <span class="m">F</span>
+      is the top. Because the stem has to advance three steps in total, the moving-only step must itself triple in
+      each round, which is what <span class="m">f -&gt; fff</span> does.</p>
+      <pre>axiom: F
+angle: 90
+start: 90
+F -&gt; Ff[|F][+F][-F]F
+f -&gt; fff</pre>
+      <h4>Other controls</h4>
+      <p><strong>Angle Tweak</strong> adds a few degrees to the turning angle. A curve whose angle matches its rule is
+      exact; one that is slightly off keeps its structure but wanders, which is a quick way to make new shapes from old ones.
+      The <strong>Rules</strong> box under the sliders always shows the rules of the chosen system, so every classic is
+      also an example to read and change. Edit the text and press <strong>Draw It</strong>; the System slider then reads
+      <em>Custom</em>. <strong>Undo Edits</strong> brings back the chosen system's own text. If something is wrong, a
+      message says which line. To keep a system, type a name and press <strong>Save</strong>; saved systems are listed under
+      the box (in this browser only), and <strong>Delete</strong> removes one. Share links keep your rules. The string is limited to about a million
+      and a half pieces, so a high Iterations setting simply shows the most detail that fits. Because the curve is a finite
+      polygon, deep zooms show its straight segments; raise Iterations to go deeper. Hovering shows the same mass–radius
+      dimension estimate as for the other point families.</p>
+      <div class="try"><strong>Try this:</strong> the
+      <a href="../index.html#f=24&amp;p_a=0&amp;p_n=5" target="simple-fractal-app">Koch snowflake</a>, the
+      <a href="../index.html#f=24&amp;p_a=2&amp;p_n=13" target="simple-fractal-app">dragon</a> (then slide Angle Tweak by a
+      few degrees), the <a href="../index.html#f=24&amp;p_a=11&amp;p_n=5" target="simple-fractal-app">fractal plant</a>, the
+      <a href="../index.html#f=24&amp;p_a=5&amp;p_n=6" target="simple-fractal-app">Hilbert curve</a>, and the
+      <a href="../index.html#f=24&amp;p_a=15&amp;p_n=5&amp;tc=axiom%3A+F%0Aangle%3A+90%0Astart%3A+90%0AF+-%3E+Ff%5B%7CF%5D%5B%2BF%5D%5B-F%5DF%0Af+-%3E+fff" target="simple-fractal-app">cross of crosses</a> above. Then change one letter of a rule and see what
+      happens.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="chaos">
+      <h2>11. Chaos: Logistic Map, Attractors and Lyapunov Exponents</h2>
+      <p>The <strong>logistic map</strong> <span class="m">xₙ₊₁ = r·xₙ(1 − xₙ)</span> is a textbook model of a population
+      limited by its food supply (<span class="m">x</span> between 0 and 1, growth rate <span class="m">r</span> between 0 and 4). It is
+      the real Mandelbrot iteration in disguise: substituting <span class="m">z = r(½ − x)</span> turns it into
+      <span class="m">z → z² + c</span> with <span class="m">c = r/2 − r²/4</span>, so everything below happens along the
+      Mandelbrot set's real axis.</p>
+      <p><strong>Bifurcation diagram.</strong> For each <span class="m">r</span>, iterate long enough to forget the start and plot
+      the values the orbit keeps visiting. Up to <span class="m">r = 3</span> the population settles on the fixed point
+      <span class="m">x* = 1 − 1/r</span>: by <a href="#cobweb">section 3</a> it is attracting while
+      <span class="m">|f′(x*)| = |2 − r| &lt; 1</span>. At <span class="m">r = 3</span> it loses stability and a 2-cycle takes over,
+      then a 4-cycle at <span class="m">1 + √6 ≈ 3.449</span>, then 8, 16, … The gaps between doublings shrink by a factor
+      tending to <span class="m">δ ≈ 4.669</span> (Feigenbaum's constant, the same for every smooth one-hump map), so they pile up
+      at <span class="m">r∞ ≈ 3.5699</span>, where the attractor becomes a Cantor set of dimension about 0.538 (rest the pointer there
+      and read it). Beyond lies chaos, cut by <em>windows</em> of order; the widest is the 3-cycle at
+      <span class="m">1 + √8 ≈ 3.828</span>, which then doubles in its own miniature cascade.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=17" target="simple-fractal-app">open the bifurcation
+      diagram</a> and zoom into the period-3 window near <span class="m">r = 3.83</span>: a small copy of the whole diagram. The same
+      copies are the little Mandelbrot sets on the real axis.</div>
+      <p><strong>Strange attractors.</strong> A dissipative map of the plane shrinks areas, so orbits are pulled onto a set of zero
+      area, the <em>attractor</em>. When the map also stretches and folds, nearby orbits separate exponentially (sensitive
+      dependence on initial conditions) and the attractor is fractal: that is a <em>strange attractor</em>. The
+      <strong>Hénon map</strong> <span class="m">(x, y) → (1 − a·x² + y, b·x)</span> shrinks areas by the factor
+      <span class="m">|b|</span> every step (the determinant of its Jacobian is <span class="m">−b</span>); zoom into any of its curves and it
+      splits into more curves, like a Cantor set of lines. The <strong>Clifford</strong> and <strong>de Jong</strong> maps use sines
+      and cosines, which gives them their silky, cloth-like look. The pictures count
+      how often 1.5 million orbit points land on each pixel, like the chaos game of <a href="#ifs">section 10</a>, but here a
+      single deterministic rule replaces the random choice of maps.</p>
+      <h3 id="lyapunov">Lyapunov exponents</h3>
+      <p>How fast do nearby orbits separate? After one step a small error <span class="m">δ</span> becomes
+      <span class="m">|f′(xₙ)|·δ</span>, so after <span class="m">N</span> steps it is <span class="m">δ·∏|f′(xₙ)|</span> (the chain rule).
+      Writing that product as <span class="m">e<sup>Nλ</sup></span> gives the <strong>Lyapunov exponent</strong></p>
+      <div class="math">λ = lim (1/N) Σ ln|f′(xₙ)|,&nbsp;&nbsp; f′(x) = r(1 − 2x).</div>
+      <p><span class="m">λ &lt; 0</span>: errors die out and the orbit settles on a stable cycle (order). <span class="m">λ &gt; 0</span>:
+      errors grow exponentially (chaos). <span class="m">λ = 0</span> marks the bifurcation points themselves.
+      <strong>Lyapunov fractals</strong> (Mario Markus, around 1990) let the rate alternate between two values,
+      <span class="m">a</span> on the horizontal axis and <span class="m">b</span> on the vertical, following a sequence such as AB or
+      AABAB, and color every pixel <span class="m">(a, b)</span> by its <span class="m">λ</span>: bright palette colors for order (brighter where
+      the cycle attracts more strongly), dark for chaos. The diagonal <span class="m">a = b</span> is the plain logistic map. Rest the
+      pointer anywhere to read <span class="m">λ</span> there.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=21&amp;x=2.95&amp;y=3.7&amp;z=5&amp;p_q=4" target="simple-fractal-app">"Zircon
+      Zity"</a>, the sequence BBBBBBAAAAAA, made famous by Markus's images.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="addons">
+      <h2>12. Add-Ons: Kaleidoscope, Droste Spiral, Image</h2>
+      <p>The three <em>Add-On</em> sections change the picture of any fractal. They work by changing which point of
+      the plane each pixel looks up, before the fractal is computed. You can combine them.</p>
+      <h3>Kaleidoscope</h3>
+      <p>A kaleidoscope reflects a wedge of the plane across mirrors until the copies fill the whole view. The app
+      does the same with arithmetic: every pixel is folded back into one small region (by taking angles modulo the
+      sector size, or coordinates modulo a tile), so that region repeats everywhere with mirror symmetry. The choices
+      follow the classic symmetry groups of wallpaper patterns: N-fold rotation and mirrors around a point, or tilings by
+      hexagons (<em>p6m</em>), triangles (<em>p3m1</em>) and squares (<em>p4m</em>). <strong>Seam Smoothing</strong>
+      rounds the mirror creases; for tilings and the Droste lens it cross-fades each tile or ring with the way its neighbor draws the same spot, so the seam itself softens. Tick <strong>Show Mirror Lines</strong> to draw the mirror lines of the periodic patterns, the way <strong>Show Tile Outlines</strong> draws tile edges for the aperiodic ones (lines turn light over dark areas and dark over bright ones).</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=1&amp;x=0&amp;y=0&amp;z=1&amp;p_cx=-0.8&amp;p_cy=0.156&amp;km=1&amp;kn=6" target="simple-fractal-app">a
+      Julia set in a six-fold mirror</a>. Drag to move the fractal inside the mirrors, then hold Shift and drag to move the mirrors themselves.</div>
+      <h3>Aperiodic tilings</h3>
+      <p>The last kaleidoscope choice, <strong>Aperiodic Tiling</strong>, cuts the window into tiles that never repeat. Each
+      tile shows the same piece of the fractal (the part around the center of your view), turned the way the tile
+      is turned, so the seams between tiles are where the picture changes direction. <strong>Tile Size</strong> sets how
+      big the tiles are (you can also resize them with Shift + wheel), and Shift-drag slides the whole tiling under the
+      window, while Shift + right-drag rotates it. The first tiling is the Penrose rhombs: only two shapes, a fat rhombus (72°) and a thin one
+      (36°), arranged in five-fold symmetry with no translation that maps the tiling onto itself. Count them in a
+      large patch and the fat-to-thin ratio approaches the golden ratio, 1.618…</p>
+      <p>The others in the list: <strong>Penrose kites and darts</strong>, Penrose's original pair (a convex kite and an
+      arrowhead-shaped dart); <strong>Ammann–Beenker</strong>, squares and 45° rhombi with eight-fold symmetry; and the
+      <strong>pinwheel</strong> tiling, made of 1 : 2 : √5 right triangles in infinitely many orientations. The kites and
+      darts are made by cutting each tile into two triangles and repeatedly splitting those into smaller triangles, in
+      ratios of the golden ratio. Pinwheel triangles split into five copies of themselves, each turned by an angle that is not a
+      rational part of a full turn, which is why no direction repeats. The pinwheel pattern is generated around a fixed
+      origin, so very far from the starting position it may jump to a different arrangement.</p>
+      <p><strong>Hat &harr; Turtle</strong> is the 2023 discovery that settled a long-standing question: a <em>single</em> shape that
+      tiles the plane but never periodically. The 13-sided "hat" is made of eight kites, and about one hat in seven must
+      be flipped over. Its edges come in two lengths, <span class="m">a</span> and <span class="m">b</span>, and the
+      family <em>Tile(a, b)</em> of all such shapes tiles in the same way: the <strong>Shape</strong> slider
+      morphs the hat (<span class="m">a : b = 1 : √3</span>) through Tile(1, 1) (<span class="m">a = b</span>, the outline of the spectre) into the
+      turtle (<span class="m">a : b = √3 : 1</span>), and the whole tiling flexes with it. Flipped hats are tinted differently. The first time
+      you pick it, or when you zoom to very small tiles, the tiling takes a moment to build, and far from the starting
+      position the pattern ends.</p>
+      <p><strong>Spectre</strong> is the same shape as Tile(1, 1) (all fourteen edges equal), but with the tiling found a few months
+      after the hat. Here the tiles are never flipped: every spectre in the picture has the same handedness, the way a
+      right hand never needs to be replaced by a left one. (The hat tiling needs a few reflected hats; the spectre removes that
+      need, which is why its edges are drawn straight here; the paper's curved edges are what forbid reflections.) The pattern is built
+      by <em>substitution</em>: nine hexagon-like groups of tiles, each made of seven or eight smaller groups of the same nine
+      kinds, so every step multiplies the number of spectres by about 7.9. Tick <strong>Use Mirror-Image Tiles</strong> to see the
+      tiling as it would look in a mirror.</p>
+      <h3>Why these tilings never repeat</h3>
+      <p><strong>The golden ratio.</strong> The number <span class="m">φ = (1 + √5)/2 ≈ 1.618</span> is the positive root of
+      <span class="m">φ² = φ + 1</span>. It is everywhere in the Penrose tilings: the diagonals of the fat rhombus are in
+      ratio φ, a dart and a kite have areas in ratio 1 : φ, and the regular pentagon (whose angles, 36° and 72°, are the
+      rhombs' angles) has diagonal φ times its side. Its continued fraction is <span class="m">1 + 1/(1 + 1/(1 + …))</span>,
+      all ones, which makes φ the irrational number that is hardest to approximate by fractions; the best you can
+      do are ratios of consecutive Fibonacci numbers, <span class="m">F<sub>n+1</sub>/F<sub>n</sub> → φ</span>.</p>
+      <p><strong>Substitution.</strong> Every tiling here except the multigrid ones is built by a <em>substitution</em>
+      (also called inflation): each tile is cut into smaller tiles of the same kinds, and the result is scaled back up.
+      Bookkeeping with a matrix tells how the counts grow. For kites and darts, one step turns a kite into two kites and
+      one dart (counting halves), and a dart into one kite and one dart:</p>
+      <p class="m" style="text-align:center">(k, d)<sub>next</sub> = M (k, d),&nbsp;&nbsp; M = [[2, 1], [1, 1]].</p>
+      <p>After many steps the counts line up with the eigenvector of the largest eigenvalue of <span class="m">M</span> (this is the
+      power method of linear algebra, and the Perron–Frobenius theorem for positive matrices). The eigenvalues are
+      <span class="m">φ²</span> and <span class="m">1/φ²</span>, so the counts grow by <span class="m">φ² ≈ 2.618</span> per step and their ratio tends to
+      <span class="m">k/d → φ</span>. The hat behaves the same way with growth <span class="m">φ⁴ ≈ 6.85</span> per step
+      (the app's patches hold 4, 25, 169, 1156, … hats, squares of every other Fibonacci number), and the spectre with
+      <span class="m">4 + √15 ≈ 7.87</span> per step (1, 9, 71, 559, 4401, … spectres).</p>
+      <p><strong>Aperiodicity.</strong> Suppose a tiling did repeat: shifting it by some vector <span class="m">v</span>, and by a second
+      direction <span class="m">w</span>, maps it onto itself. Then it is a copy of one parallelogram-shaped patch, repeated, and
+      every tile kind would appear in a <em>rational</em> proportion (so many kites per so many darts in each copy).
+      But substitution forces the proportion <span class="m">φ</span>, which is irrational. So no shift can ever work. (The
+      full proof also needs that the substitution can be undone uniquely, which is the hard part of each discovery.)
+      The multigrid tilings (Penrose rhombs, Ammann–Beenker) come out of the same idea from another angle: they are
+      slices of a periodic lattice in 5 or 4 dimensions cut along a plane at an irrational slope, the same way the
+      sequence <span class="m">⌊nφ⌋</span> never repeats although each step is just "add φ".</p>
+      <p>Aperiodic is not random: any patch you see appears again, infinitely often, within a bounded distance of
+      every point (<em>repetitivity</em>), and in fixed proportions. The tilings have perfect long-range order without a
+      single repeat, which is also how quasicrystals, discovered in metal alloys in 1982, arrange their atoms.</p>
+      <h3>Quasicrystal moiré</h3>
+      <p>Lay two fine grids over each other, slightly turned or slightly resized, and broad bands appear that are in
+      neither grid: a <em>moiré</em>. Where the dots of the two layers fall together you see more background; where
+      they interleave, less. Two families in the Quasicrystals group do this with aperiodic patterns.</p>
+      <ul>
+        <li><strong>Lattice Moiré</strong> draws the <em>vertices</em> of two patterns as dots. Each can be an aperiodic tiling
+        (Penrose rhombs, kites and darts, Ammann–Beenker, the hat) or a periodic lattice (square, triangular, honeycomb or kagome),
+        in any combination, and the second one can also be None. The second pattern is scaled by <span class="m">s</span> and turned by
+        <span class="m">t</span>. The color shows the dots averaged over a few spacings, which is what your eye does
+        from a distance, so the moiré stands out; the dots themselves stay visible. Zoom sets the spacing (zooming out stops at about
+        2.5 pixels per vertex; farther out, the pixel grid starts making horizontal stripes of its own). The hat's pattern is
+        a finite patch, so far from the start it ends.</li>
+        <li><strong>Quasicrystal Waves</strong> replaces each tiling by the sum of <span class="m">n</span> cosine waves
+        along evenly turned directions, <span class="m">Σ cos(k·eⱼ·p)</span>. These are the strongest peaks in the
+        diffraction pattern of an <span class="m">n</span>-fold quasicrystal (the Fourier picture of its vertex set), and
+        for <span class="m">n = 5</span> or 8 the result looks like a smoothed Penrose or Ammann–Beenker tiling. It is
+        computed per pixel, so it is fast and never ends. Multiplying two such sums makes their moiré.</li>
+      </ul>
+      <p>Why the bands: a wave <span class="m">cos(k·p)</span> times a second one with wave vector
+      <span class="m">k′</span> is, by the product-to-sum formula, half a wave at <span class="m">k + k′</span> (too fine to see)
+      plus half at <span class="m">k − k′</span>. When <span class="m">k′</span> is close to <span class="m">k</span>, as for a small turn
+      <span class="m">t</span> or a size <span class="m">s</span> close to 1, the difference is a long wave: the moiré. A turn by
+      <span class="m">t</span> gives bands <span class="m">1/(2 sin(t/2))</span> times wider than the spacing, about 19 times for 3°. For a
+      quasicrystal each layer has 5 or 8 such wave vectors, so the moiré is itself a quasiperiodic pattern, and at
+      the inflation ratio (<span class="m">s = φ</span> for Penrose, <span class="m">1 + √2</span> for Ammann–Beenker) many of the
+      differences fall back onto the original wave vectors, which gives moirés that look like the tilings themselves.</p>
+      <h3>Periodic moiré</h3>
+      <p>Two copies of the same periodic lattice, one turned by a small angle <span class="m">θ</span>, make a much larger
+      lattice of light and dark spots with the same symmetry (square from square, hexagonal from hexagonal). Its period is
+      <span class="m">a / (2 sin(θ/2))</span> for lattice spacing <span class="m">a</span>: about 57 spacings at 1°, so slowing the turn makes the
+      pattern swell. Two honeycomb sheets turned by about 1.1° are <em>twisted bilayer graphene</em>, whose “magic angle” makes the material
+      superconduct. A size ratio <span class="m">s</span> slightly off 1 with no turn gives straight beat fringes of period about
+      <span class="m">a / (s − 1)</span>. At a few special angles the two lattices share a common sublattice and the overlap repeats exactly
+      (for squares, <span class="m">cos θ = (m² − n²)/(m² + n²)</span>, such as 36.87° and 22.62°; 21.79° for honeycombs); at any other angle the moiré
+      only looks periodic up close. A periodic lattice over an aperiodic tiling gives something in between. All of these are presets.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=22&amp;p_a=6&amp;p_b=6&amp;p_s=1&amp;p_t=1.1&amp;p_d=0.25" target="simple-fractal-app">magic-angle graphene</a>,
+      <a href="../index.html#f=22&amp;p_a=4&amp;p_b=4&amp;p_s=1&amp;p_t=3&amp;p_d=0.3" target="simple-fractal-app">squares turned by 3°</a>, then a <a href="../index.html#f=22&amp;p_a=4&amp;p_b=0&amp;p_s=1&amp;p_t=0&amp;p_d=0.25" target="simple-fractal-app">square lattice over Penrose</a>; or <a href="../index.html#f=22&amp;p_a=0&amp;p_b=0&amp;p_s=1&amp;p_t=3&amp;p_d=0.3" target="simple-fractal-app">two
+      Penrose vertex sets turned by 3°</a>, then slide <strong>Relative Turn</strong> slowly, or tick <strong>Animate Relative Turn</strong> under Color, Light &amp; Animation and watch the rosettes swirl (it uses the Animation Speed and Reverse settings); or the
+      <a href="../index.html#f=23" target="simple-fractal-app">wave version</a> with the same settings.</div>
+      <h3 id="motif">Motif pictures: creatures that tile</h3>
+      <p>Escher's tilings are not fractals but animals, interlocked so that no space is left. With <strong>Motif Picture
+      (Escher-Style)</strong> (in the Aperiodic Tiling, Hyperbolic Tiling, and the Hexagonal, Equilateral Triangle and Square Diamond mirror modes) the app tiles any picture you like:</p>
+      <ol>
+        <li><strong>Download Template.</strong> A PNG with one blue outline for each kind of tile in the current tiling
+        (a Penrose tiling has two, the spectre one, the hat two). The outlines are drawn from the tiles the app itself lays down.</li>
+        <li><strong>Fill the outlines</strong> in Simple Photo or any editor, for example by asking an AI image model:
+        <em>Draw a lizard in each blue shape, filling it right up to the outline; keep the white around it.</em> Save without
+        resizing or cropping.</li>
+        <li><strong>Load the Filled Picture.</strong> Every tile of a kind now shows that cell's picture, turned like the
+        tile, and flipped in mirror-image tiles. Show Tile Outlines still draws the edges.</li>
+      </ol>
+      <p>Why it can work for an AI image model that cannot tile: the app, not the model, places the tiles, so the tiling is
+      exact however the creatures come out. Only what lies inside an outline is used, so a creature that spills over is
+      clipped, and one that falls short shows its background. What this does not do is bend the tile edges so that
+      neighboring creatures interlock, as Escher did by hand; each creature fills a fixed shape. With the spectre,
+      one single creature covers the plane and never repeats its surroundings. In the hyperbolic mode the one cell is the
+      triangle between mirrors (one side is a circular arc), so neighboring creatures face each other as mirror images.
+      The three periodic mirror patterns work the same way: the one cell is the triangle that the mirrors repeat (30-60-90 for
+      the hexagonal pattern, equilateral for the triangular one, 45-45-90 for the square one), and the creature is mirrored from
+      triangle to triangle, so it comes out as the classic pairs and rosettes of a wallpaper pattern. The N-fold and ring mirrors have no
+      bounded triangle, so they take no motif.
+      Picking a different tiling or hat shape needs a new template, and the picture is kept on this device only.</p>
+      <h3 id="hyperbolic">Hyperbolic tiling: Circle Limit</h3>
+      <p>Escher's <em>Circle Limit</em> prints fill a disk with figures that shrink toward the rim, endlessly. The
+      geometry behind them is the <em>hyperbolic plane</em>, drawn in the <em>Poincaré disk</em>: the inside of a circle in
+      which straight lines are circular arcs meeting the rim at right angles, and the rim itself is infinitely far away.
+      Choose <strong>Hyperbolic Tiling (Circle Limit)</strong> under Mirror Symmetry and the fractal is folded by
+      mirrors in that geometry. The <strong>Hyperbolic Tiling</strong> slider picks the tiling <span class="m">{p, q}</span>:
+      <span class="m">p</span>-sided tiles, <span class="m">q</span> of them meeting at every corner. On a flat plane
+      <span class="m">{6,3}</span> (honeycomb) is the last of the family; the hyperbolic plane has room for the rest, whenever
+      <span class="m">1/p + 1/q &lt; 1/2</span>. <span class="m">{6,4}</span> is the tiling under Circle Limit IV
+      (angels and devils), <span class="m">{8,3}</span> the one under Circle Limit III (the fish).</p>
+      <p>The tiling is cut by mirrors into triangles with angles <span class="m">π/p</span>, <span class="m">π/q</span> and
+      <span class="m">π/2</span>. A pixel is folded into one such triangle by reflecting it across the mirror lines through the
+      center and across the mirror circle, which is the arc orthogonal to the rim: reflecting in a circle is the inversion
+      <span class="m">z ↦ C + R²(z − C)/|z − C|²</span> from the Droste section's family of conformal maps, so angles, and
+      with them small shapes, are kept. Near the rim a pixel needs many reflections; the shader allows 64, and the last
+      sliver is left dark. Outside the disk the picture is the mirror image through the rim, so the whole plane is filled.</p>
+      <p><strong>Shift-drag</strong> moves the picture by a <em>hyperbolic translation</em> (a Möbius map of the disk,
+      <span class="m">z ↦ (z + w)/(1 + w̄z)</span>), so tiles stream out toward the rim the way Escher drew them. Shift-twist
+      turns the disk, Shift-wheel resizes it. <strong>Show Mirror Lines</strong> draws the triangles' edges, except where the
+      tiles are only a few pixels wide.</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=0&amp;km=7&amp;kn=4&amp;fo=1" target="simple-fractal-app">{6,4} with
+      mirror lines</a>, then <a href="../index.html#f=0&amp;km=7&amp;kn=6&amp;x=-0.745&amp;y=0.11&amp;z=40&amp;pal=2" target="simple-fractal-app">the
+      seahorse valley under {8,3}</a>. Save 360° Panorama works here too: the limit circle becomes a horizon around you.</div>
+      <h3>Droste spiral</h3>
+      <p>Named after a Dutch cocoa tin whose label shows the tin itself, endlessly. M. C. Escher's
+      <em>Print Gallery</em> twists that idea into a spiral, and the mathematics behind it is the complex logarithm
+      from <a href="#complex">section 2</a>:</p>
+      <ol>
+        <li><span class="m">w = ln z = ln r + iθ</span> unrolls the ring between radii <span class="m">r₁</span> and
+        <span class="m">r₂</span> into a vertical strip of width <span class="m">L = ln(r₂/r₁)</span>.</li>
+        <li>Taking the horizontal position modulo <span class="m">L</span> makes the strip repeat, so the ring repeats
+        at every scale: copies inside copies.</li>
+        <li>Multiplying <span class="m">w</span> by a complex constant tilts the strips so that, after one full turn,
+        one copy lines up with the next smaller copy. Mapping back with <span class="m">exp</span> turns the tilted
+        strips into a spiral.</li>
+      </ol>
+      <p>Both <span class="m">ln</span> and <span class="m">exp</span> are differentiable in the complex sense, so the
+      map is <em>conformal</em>: small shapes keep their angles even as they spiral. The <strong>Droste Spiral</strong>
+      family shows this with built-in motifs; the <strong>Droste Spiral Lens</strong> add-on wraps any fractal this way.
+      <strong>Scale Ratio</strong> is <span class="m">r₂/r₁</span>, <strong>Spiral Strands</strong> sets how many arms
+      (0 gives plain nested rings), and <strong>Frame Roundness</strong> blends square frames into circular ones.</p>
+      <p>When an aperiodic tiling is on, <strong>Spiral the Whole Tiling</strong> sends the pattern itself through the
+      Droste map instead of the fractal in each tile: the tiling shrinks and turns endlessly toward the center, the idea
+      behind Escher's <em>Smaller and Smaller</em>. Because these tilings are not self-similar by the Droste scale
+      ratio, the tiles do not match along the spiral's seam; seam smoothing blends it.</p>
+      <h3>Image texture</h3>
+      <p>Load any photo and the fractal is painted with it instead of (or mixed with) the color palette. For
+      escape-time fractals the image is sampled at the point where each orbit came closest to the origin
+      (an <em>orbit trap</em>), so the photo appears bent through the fractal's own geometry. With the Droste spiral the
+      photo itself becomes the endlessly repeating picture. Inside a pattern the image behaves like the fractal does: plain drag, wheel and twist move it inside every cell, and Shift moves the pattern. In the Droste Spiral family, plain drag slides the image inside the spiral and Shift-drag moves the spiral. With only the image add-on on a fractal, Shift-drag (or two-finger drag with <strong>Touch Moves the Pattern</strong> on) slides the image across the fractal, under the
+      effect; <strong>Reset Crosshairs</strong> centers it again. The image stays on your device.</p>
+      <h3 id="panorama">360° panoramas: the plane wrapped around you</h3>
+      <p><strong>Save 360° Panorama</strong> (under Navigation &amp; Export) wraps the whole plane, out to infinity,
+      onto a sphere around the viewer and saves it as an equirectangular JPEG, the 2:1 format panorama viewers use.
+      Open it in Simple Pano (or Google Photos, or any 360° viewer) and you stand inside the fractal.</p>
+      <p>The wrapping is <em>stereographic projection</em>, the same map that turns the complex plane into the
+      <em>Riemann sphere</em>. Picture the sphere touching the plane, and a light at the point opposite the touching point:
+      each point of the plane is joined to the light by a straight line, and where that line crosses the sphere is
+      where the point goes. Near the touching point little changes; far points crowd toward the light, and the point at
+      infinity lands exactly on it. Two facts make this the right map for fractals: it is <em>conformal</em> (it keeps
+      angles, so small shapes keep their form; the same is true of the Droste map), and to complex analysis
+      infinity is just one more point, which is where the Mandelbrot set's outside naturally ends.</p>
+      <p>In the saved picture the center of your view is straight ahead, your window spans about 90°, and infinity is
+      directly behind you. A Mandelbrot exterior closes smoothly behind your back; a Droste spiral becomes a
+      <em>loxodrome</em>, the curve a ship follows on a constant compass bearing, winding from the point ahead to the
+      point behind. Patterns that repeat forever (the mirror kaleidoscopes) crowd into fine grain near the point behind
+      you; the panorama is drawn at four samples per pixel to soften it.</p>
+      <p>The file is 8192×4096 pixels (4096×2048 on iPhone and iPad, where Safari limits picture size) and is drawn in
+      pieces with a progress bar you can cancel. It is not available for the families drawn point by point on the
+      processor (IFS, logistic map, attractors, quasicrystal moiré) or for aperiodic tilings, which are laid out only
+      over the window.</p>
+      <div class="try"><strong>Try this:</strong> open the <a href="../index.html#f=11" target="simple-fractal-app">Droste
+      Spiral</a>, press <strong>Save 360° Panorama</strong>, and open the file in Simple Pano.</div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="precision">
+      <h2>13. Precision: How Deep Can You Zoom?</h2>
+      <p>Computers store numbers with a fixed number of significant digits. GPUs normally use 32-bit
+      <strong>FP32</strong> numbers, which keep about 7 significant digits (relative spacing
+      <span class="m">ε ≈ 6×10⁻⁸</span>).</p>
+      <p>With the screen about 2000 pixels across, neighboring pixels at magnification <span class="m">Z</span> differ
+      by about <span class="m">3.2 / (2000·Z)</span>. Once that is smaller than <span class="m">ε</span>, neighboring
+      pixels round to the <em>same</em> number and the picture turns into blocks. That happens around
+      <span class="m">Z ≈ 2×10⁴</span>.</p>
+      <p>For the Mandelbrot, Julia, Burning Ship, Tricorn and Celtic families, the app then switches to
+      <strong>DF64</strong>: each number is stored as the sum of two FP32 numbers (a large part plus a small
+      correction), giving about 14 digits. It is several times slower, but it reaches about <span class="m">10¹²</span>×,
+      which is where the app stops zooming. The formula box shows FP32 or DF64, and the zoom readout turns red at the
+      limit. Other families stop at <span class="m">2×10⁴</span>× or less. (Going deeper still requires a cleverer method
+      called <em>perturbation theory</em>, which computes one orbit very precisely and treats the others as small
+      differences from it.)</p>
+      <div class="try"><strong>Try this:</strong> <a href="../index.html#f=0&amp;x=-0.743643887037151&amp;y=0.13182590420533&amp;z=1e7&amp;it=2000" target="simple-fractal-app">a
+      point ten million times magnified</a>, rendered in DF64. Switch <strong>Number Precision</strong> to FP32 to see
+      what single precision makes of it.</div>
+      <p><strong>The rough look.</strong> While you drag, zoom or slide, the app draws coarsely (lower resolution, and fewer points for the point-based families), then redraws sharply when you stop. The coarse pictures are sometimes more interesting, because the pattern beats against the pixel grid. The <strong>Rough Look When Still</strong> slider keeps it after you stop: <em>Like Moving</em> holds exactly what you saw mid-drag, and the steps beyond also lower the screen resolution (down to about a third), for an ever softer, more aliased look. It also runs faster. Saved pictures and panoramas are always full quality.</p>
+      <p><strong>Speed tips:</strong> lower Max Iterations; set <strong>Resolution While Moving</strong> to “Always
+      Lower” on slow devices (the picture sharpens as soon as you stop); turn off High-DPI rendering on very
+      high-resolution screens.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="ai">
+      <h2>14. Asking AI</h2>
+      <p>The <strong>AI</strong> button (top right) opens a small window (drag it by its title bar to wherever it is out of the way; the Motif Picture window moves the same way). Neither is needed for anything
+      else in the app; without a key everything still works.</p>
+      <ul>
+        <li><strong>Suggest Fractals.</strong> Describe something (<em>frost on a window</em>, <em>a nautilus shell</em>,
+        <em>lightning</em>, <em>a coral reef</em>), attach a photo, or both, and press <strong>Suggest Fractals</strong>
+        (or Enter). The AI is given a description of every family, its parameters and their ranges, the presets, palettes
+        and add-ons, and answers with up to three views, each with a one-line reason. The first opens right away; tap
+        another to switch, and <strong>Back to Where I Was</strong> returns to your view. A suggestion is only an address
+        like the "Try this" links in this guide, and the app keeps every value inside its slider's range, so a poor
+        answer can look wrong but cannot break anything. Reading the reason is half the fun: a fern really is four
+        affine maps, and lightning really does branch like a Julia set's filaments.</li>
+        <li><strong>Refining.</strong> The AI is always told the view you are looking at, so you can answer a suggestion
+        with <em>less busy</em>, <em>more blue</em>, <em>zoom into the spiral</em> or <em>the same with mirrors</em>
+        and it returns changed versions instead of starting over.</li>
+        <li><strong>Write a Formula.</strong> Describe a formula or a look (<em>a cubic with a sine twist</em>,
+        <em>something like a Newton fractal for z⁵ − 1</em>) and the AI writes it into the Custom Formula box. The app
+        checks it with its own formula reader and compiler first; if either rejects it, the error goes back to the AI for
+        one more try. The result is a normal custom formula (see <a href="#custom">Your own formula</a>), so you can edit it.</li>
+        <li><strong>Explain This View.</strong> Sends a small screenshot and the current settings, and shows an
+        explanation pitched at first-year calculus: what the object is, what the colors and shapes mean, and something to
+        try next. Like any AI answer, check it against this guide when it matters.</li>
+      </ul>
+      <h3>Setting it up</h3>
+      <p>Open <strong>Settings</strong> in the AI window and pick a provider:</p>
+      <ul>
+        <li><strong>OpenAI</strong>, <strong>Google Gemini</strong> or <strong>OpenRouter</strong>: paste your API key. It
+        is kept in this browser and sent only to that provider. Keys are shared with Simple Photo (and Simple Equation
+        Solver) when the apps are opened from the same site, so a key entered in one is found by the others.</li>
+        <li><strong>Ollama (this computer)</strong>: free and private. Start Ollama with <code>OLLAMA_ORIGINS=*</code>
+        (otherwise browsers refuse to let a page talk to it) and choose a vision model such as llama3.2-vision or
+        qwen2.5vl. Small local models make weaker suggestions than the big online ones.</li>
+      </ul>
+      <p>The model must accept pictures, since both uses can send one. <strong>List</strong> asks the provider which
+      models it has; the default names may be retired over time, and List is how to find their successors. What is sent:
+      your words, the photo you attach (reduced to 768 pixels), and for an explanation a 768-pixel screenshot and the
+      settings. Nothing else about you or your files.</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="reference">
+      <h2>15. Controls Reference</h2>
+      <h3>Gestures</h3>
+      <table>
+        <tr><th>Action</th><th>Touch</th><th>Mouse / trackpad</th></tr>
+        <tr><td>Pan</td><td>one-finger drag</td><td>left-drag</td></tr>
+        <tr><td>Zoom</td><td>pinch; double-tap in; two-finger tap out</td><td>wheel or trackpad pinch; double-click in; right-drag up or down</td></tr>
+        <tr><td>Rotate</td><td>two-finger twist</td><td>right-drag sideways</td></tr>
+        <tr><td>Move the pattern (mirrors, tiling, Droste lens)</td><td>tick <em>Touch Moves the Pattern</em>, then drag</td><td>Shift + drag</td></tr>
+        <tr><td>Resize the pattern</td><td>pattern mode + pinch</td><td>Shift + wheel</td></tr>
+        <tr><td>Rotate the pattern</td><td>pattern mode + twist</td><td>Shift + right-drag sideways</td></tr>
+        <tr><td>Slide an image across a fractal (image add-on, no pattern)</td><td>pattern mode + drag</td><td>Shift + drag</td></tr>
+        <tr><td>Droste Spiral family with an image</td><td>drag moves the image; pattern mode moves the spiral</td><td>drag moves the image; Shift + drag moves the spiral</td></tr>
+        <tr><td>Show an orbit</td><td>tap (with the orbit viewer on)</td><td>click (with the orbit viewer on)</td></tr>
+      </table>
+      <h3>Keyboard</h3>
+      <p><kbd>H</kbd> hide or show the interface · <kbd>F</kbd> full screen · <kbd>S</kbd> clean screenshot ·
+      <kbd>R</kbd> reset the view · <kbd>Q</kbd>/<kbd>E</kbd> rotate · <kbd>+</kbd>/<kbd>−</kbd> zoom.</p>
+      <h3>Saving and sharing</h3>
+      <ul>
+        <li><strong>Save PNG (1×/2×)</strong> renders the current view at screen resolution or twice that. Very large
+        images are drawn in tiles so the GPU never stalls, and are capped at the largest size the device supports.</li>
+        <li><strong>Save 360° Panorama</strong> wraps the plane around the viewer and saves an 8192×4096 equirectangular
+        JPEG for panorama viewers (see <a href="#panorama">360° panoramas</a>).</li>
+        <li><strong>Shot</strong> hides the interface, goes full screen and saves a PNG of exactly what fills the screen.</li>
+        <li><strong>Copy Link to This View</strong> copies an address that reopens this fractal, place, zoom,
+        parameters and main color settings.</li>
+      </ul>
+      <h3>Glossary</h3>
+      <table>
+        <tr><td><strong>Orbit</strong></td><td>The sequence z₀, z₁, z₂, … produced by repeating a rule.</td></tr>
+        <tr><td><strong>Escape radius</strong></td><td>A circle so large that any orbit leaving it is certain to go to infinity.</td></tr>
+        <tr><td><strong>Fixed point / cycle</strong></td><td>A value the rule returns to after 1 step, or after p steps.</td></tr>
+        <tr><td><strong>Basin of attraction</strong></td><td>All starting points whose orbits approach the same fixed point or cycle.</td></tr>
+        <tr><td><strong>Attractor</strong></td><td>The set a random walk or orbit settles onto.</td></tr>
+        <tr><td><strong>Conformal</strong></td><td>A map that preserves angles between curves (any complex-differentiable map with nonzero derivative).</td></tr>
+        <tr><td><strong>Self-similar</strong></td><td>Made of smaller copies of itself.</td></tr>
+      </table>
+    </section>
+    <section id="install">
+      <h2>16. Install, Offline Use, and License</h2>
+      <h3>Installing on Android</h3>
+      <p>Open the app's web address in Chrome, open the browser menu, and choose <strong>Install app</strong> (or
+      <strong>Add to Home screen</strong>). It then appears in the launcher with its own icon, opens full screen without the
+      browser's bars, and works offline: the first visit stores every file on the device, and each later visit with a connection
+      briefly asks the server for a newer version, and uses the stored copy at once if there is none or the server cannot be reached (a message says when to reload after an update). On iPhone and iPad use Safari's Share menu,
+      <strong>Add to Home Screen</strong>. On a computer, Chrome and Edge offer an install icon in the address bar.</p>
+      <p>Everything the app needs ships with it, with no outside downloads. Only the optional AI features contact a server, and only the one you
+      choose. Your saved systems, AI settings and keys stay in this browser on this device.</p>
+      <h3>License</h3>
+      <p>Simple Fractal is free software: you may use, study, share and change it under the terms of the <strong>GNU General Public
+      License, version 3 or (at your option) any later version</strong>. If you pass it on, modified or not, you must give the
+      recipients the same freedoms and the source code. There is no warranty. The full text is in the file <span class="m">LICENSE</span>
+      that comes with the app, and at <a href="https://www.gnu.org/licenses/gpl-3.0.html">gnu.org/licenses/gpl-3.0.html</a>.</p>
+    </section>
+  </main>
+</div>
+<script src="help.js"></script>
+</body>
+</html>
