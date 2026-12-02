@@ -16,6 +16,8 @@
   };
 
   function startInertiaIfMoving() {
+    // Fraksl Gestures are already lively: no gliding after the fingers lift.
+    if (SF.nest.gestActive()) { G.stopInertia(); return; }
     if ((!S.inertia && !S.rotInertia) || performance.now() - inertia.lastInput > 75) { G.stopInertia(); return; }
     if (!S.inertia) inertia.vx = inertia.vy = inertia.vLogZoom = 0;
     // Strong dead zone so lifting two fingers never starts an unwanted spin.
@@ -73,7 +75,38 @@
     animId = requestAnimationFrame(step);
   };
 
+  // What a gesture acts on. With a pattern or frame (mirrors, tilings, a Droste or feedback nest), plain
+  // gestures act on the whole pattern, so the overall picture moves the way you expect, and Shift (or the
+  // "Touch Moves the Picture Inside" box) reaches the picture inside it. With Fraksl Gestures on, plain
+  // gestures steer the copies instead and Shift moves the whole nest. Without a pattern, Shift slides a
+  // loaded image across the fractal.
+  G.target = function (inner) {
+    if (SF.patternActive()) {
+      if (SF.nest.gestActive()) return inner ? 'pat' : 'copy';
+      return inner ? 'view' : 'pat';
+    }
+    return inner && SF.focalModeActive() ? 'focal' : 'view';
+  };
+
+  // Zoom the pattern about a screen point, smoothly (double-tap on a pattern).
+  function zoomPatternAround(clientX, clientY, factor, ms) {
+    const [ax, ay] = SF.nest.diveAnchor(clientX, clientY) || [clientX, clientY];
+    const t0 = performance.now();
+    let done = 0;                                   // log of the factor applied so far
+    const L = Math.log(factor);
+    function step(now) {
+      const p = Math.min((now - t0) / ms, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      SF.patternTransform(ax, ay, ax, ay, Math.exp(L * e - done), 0);
+      done = L * e;
+      SF.requestRender(p < 1);
+      animId = p < 1 ? requestAnimationFrame(step) : null;
+    }
+    animId = requestAnimationFrame(step);
+  }
+
   function zoomAroundScreen(clientX, clientY, factor, ms) {
+    if (G.target(false) === 'pat' || G.target(false) === 'copy') { zoomPatternAround(clientX, clientY, factor, ms); return; }
     const target = SF.clampZoom(S.zoom * factor);
     const w = window.innerWidth, h = window.innerHeight, m = Math.min(w, h);
     const nx = (clientX - 0.5 * w) / m, ny = (0.5 * h - clientY) / m;
@@ -106,13 +139,14 @@
           single = null;
           return;
         }
-        // Plain left-drag pans the view; right-drag rotates (sideways) and zooms (up/down).
-        // With Shift held (or "Touch Moves the Pattern" on) the same movements act on the
-        // pattern (mirrors, tiling, Droste spiral) instead of on the fractal.
+        // Left-drag pans; right-drag rotates (sideways) and zooms (up/down). What they act on is decided by
+        // G.target: with a pattern, plain moves act on the pattern and Shift (or "Touch Moves the Picture
+        // Inside") on the picture in it.
         const right = e.button === 2 || (e.buttons & 2) === 2;
-        const wantPat = e.shiftKey || S.patMode;
-        const mode = right ? (wantPat ? 'patspin' : 'spin')
-          : ((wantPat !== SF.imageInSpiral()) ? 'patmove' : 'pan');
+        const wantPat = e.shiftKey || S.patMode;   // "inside" modifier
+        const tg = G.target(wantPat);
+        const mode = right ? { pat: 'patspin', copy: 'copyspin', view: 'spin', focal: 'spin' }[tg]
+          : { pat: 'patmove', copy: 'copymove', view: 'pan', focal: 'patmove' }[tg];
         single = { x: e.clientX, y: e.clientY, t: performance.now(), mode };
         pinch = null;
         downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), multi: false };
@@ -150,10 +184,19 @@
         let mode = single.mode;
         if (mode === 'patspin' && !SF.patternActive()) mode = 'spin';
         if (mode === 'patmove' && !SF.focalModeActive()) mode = 'pan';
-        if (mode === 'patspin') {
+        if (mode === 'copymove') {
+          SF.nest.moveCopy(dx, dy);
+          G.stopInertia();
+        } else if (mode === 'copyspin') {
+          // Sideways turns the copy (half a screen ≈ 90°), up and down scales it.
+          const m = Math.max(1, Math.min(window.innerWidth, window.innerHeight));
+          SF.nest.twistCopy(-(dx / m) * Math.PI, Math.exp(-dy * 0.004), window.innerWidth / 2, window.innerHeight / 2);
+          G.stopInertia();
+        } else if (mode === 'patspin') {
           const W = window.innerWidth, H = window.innerHeight;
           const dAng = (dx / Math.max(1, Math.min(W, H))) * Math.PI * 1.4;
-          SF.patternTransform(W / 2, H / 2, W / 2, H / 2, Math.exp(-dy * 0.006), -dAng);
+          const [ax, ay] = SF.nest.diveAnchor(W / 2, H / 2) || [W / 2, H / 2];
+          SF.patternTransform(ax, ay, ax, ay, Math.exp(-dy * 0.006), -dAng);
           G.stopInertia();
         } else if (mode === 'patmove') {
           if (SF.patternActive()) SF.patternMoveByScreen(dx, dy);
@@ -194,12 +237,28 @@
         if (twoFingerTap && Math.hypot(midX - twoFingerTap.x, midY - twoFingerTap.y) > 8) twoFingerTap.moved = true;
         if (twoFingerTap && Math.abs(scale - 1) > 0.04) twoFingerTap.moved = true;
 
-        // Two fingers move, zoom and twist the view. With "Touch Moves the Pattern" on they
-        // do the same to the pattern (or, with only an image, move the image crosshairs).
-        const patOn = S.patMode !== SF.imageInSpiral();
-        const toPattern = patOn && SF.patternActive();
-        const focal = !toPattern && patOn && SF.focalModeActive();
-        if (toPattern) {
+        // Two fingers move, zoom and twist whatever G.target picks: the pattern, the view, the copies, or
+        // (with only an image) the image crosshairs.
+        const tg = G.target(S.patMode);
+        const toPattern = tg === 'pat', focal = tg === 'focal', toCopy = tg === 'copy';
+        if (toPattern && Math.abs(scale - 1) > 1e-4) {
+          // Pinching a nest: the pinch dives toward the vanishing point of the copy between the fingers.
+          const an = SF.nest.diveAnchor(pinch.midX, pinch.midY);
+          if (an) {
+            SF.patternTransform(an[0], an[1], an[0] + (midX - pinch.midX), an[1] + (midY - pinch.midY), scale, -dAng);
+            G.stopInertia();
+            inertia.lastInput = now;
+            pinch = { midX, midY, dist, ang, t: now };
+            SF.requestRender(true);
+            return;
+          }
+        }
+        if (toCopy) {
+          // Fraksl: two fingers move, twist and scale the copy. The twist turns the copy by the fingers' own angle.
+          SF.nest.moveCopy(dMidX, dMidY);
+          SF.nest.twistCopy(-dAng, scale, midX, midY);
+          G.stopInertia();
+        } else if (toPattern) {
           SF.patternTransform(pinch.midX, pinch.midY, midX, midY, scale, -dAng);
           G.stopInertia();
         } else {
@@ -215,7 +274,7 @@
           }
         }
 
-        if (!toPattern && dt >= 0.006 && dist >= 36) {
+        if (!toPattern && !toCopy && dt >= 0.006 && dist >= 36) {
           inertia.vx = focal ? 0 : inertia.vx * 0.5 + (dMidX / dt) * 0.5;
           inertia.vy = focal ? 0 : inertia.vy * 0.5 + (dMidY / dt) * 0.5;
           inertia.vLogZoom = inertia.vLogZoom * 0.6 + SF.clamp(Math.log(scale) / dt, -4, 4) * 0.4;
@@ -256,7 +315,8 @@
         // Going from two fingers to one: drop residual velocities so an uneven lift never flings.
         inertia.vx = inertia.vy = inertia.vLogZoom = inertia.vAngle = 0;
         const rem = Array.from(pointers.values())[0];
-        single = { x: rem.x, y: rem.y, t: now, mode: 'pan' };
+        const tg1 = G.target(S.patMode);
+        single = { x: rem.x, y: rem.y, t: now, mode: { pat: 'patmove', copy: 'copymove', view: 'pan', focal: 'patmove' }[tg1] };
         pinch = null;
       }
     };
@@ -270,9 +330,16 @@
       // deltaMode 1 = lines (Firefox), 2 = pages. Shift turns the wheel sideways on some systems.
       const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const dy = raw * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
-      if ((e.shiftKey || S.patMode) && SF.patternActive()) {
+      const tg = G.target(e.shiftKey || S.patMode);
+      if (tg === 'copy') {
+        SF.nest.twistCopy(0, Math.exp(-SF.clamp(dy, -300, 300) * 0.0014), e.clientX, e.clientY);   // wheel scales the copy
+        SF.requestRender(true);
+        return;
+      }
+      if (tg === 'pat') {
         // Zoom the pattern about the cursor.
-        SF.patternTransform(e.clientX, e.clientY, e.clientX, e.clientY, Math.exp(-SF.clamp(dy, -300, 300) * 0.0014), 0);
+        const [ax, ay] = SF.nest.diveAnchor(e.clientX, e.clientY) || [e.clientX, e.clientY];
+        SF.patternTransform(ax, ay, ax, ay, Math.exp(-SF.clamp(dy, -300, 300) * 0.0014), 0);
         SF.requestRender(true);
         return;
       }
@@ -293,10 +360,18 @@
       else if (k === 'f') SF.panels.toggleFullscreen();
       else if (k === 's') SF.cleanShot();
       else if (k === 'r') SF.controls.resetView();
-      else if (k === 'q') { S.angle += 0.12; SF.requestRender(false); }
-      else if (k === 'e') { S.angle -= 0.12; SF.requestRender(false); }
-      else if (k === '+' || k === '=') { S.zoom = SF.clampZoom(S.zoom * 1.35); SF.requestRender(false); }
-      else if (k === '-' || k === '_') { S.zoom = SF.clampZoom(S.zoom / 1.35); SF.requestRender(false); }
+      else if (['q', 'e', '+', '=', '-', '_'].includes(k)) {
+        const W = window.innerWidth / 2, H = window.innerHeight / 2;
+        const turn = k === 'q' ? 0.12 : k === 'e' ? -0.12 : 0, f = (k === '+' || k === '=') ? 1.35 : (k === '-' || k === '_') ? 1 / 1.35 : 1;
+        if (SF.patternActive()) {
+          const [ax, ay] = (f !== 1 && SF.nest.diveAnchor(W, H)) || [W, H];
+          SF.patternTransform(ax, ay, ax, ay, f, turn);
+        } else {
+          S.angle += turn;
+          S.zoom = SF.clampZoom(S.zoom * f);
+        }
+        SF.requestRender(false);
+      }
       else return;
       if (t.tagName === 'INPUT') t.blur();
       e.preventDefault();

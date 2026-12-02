@@ -41,6 +41,15 @@ uniform float u_drosteStrands;
 uniform float u_drosteReverse;
 uniform float u_drosteRound;
 uniform int u_drosteMotif;
+uniform int u_fbOn;          // 1 = feedback nesting (copies of the picture inside it) instead of the Escher spiral
+uniform int u_fbN;           // number of copies (1..8)
+uniform vec4 u_fbInvM[8];    // each copy's inverse map: w = (a b; c d)·z + t, as (a, b, c, d)
+uniform vec2 u_fbInvT[8];
+uniform float u_fbS[8];      // each copy's linear scale, sqrt|det|
+uniform vec4 u_fbFwd;        // copy 0 forward (a, b, c, d) and shift: the picture outside the frame when there is one copy
+uniform vec2 u_fbFwdT;
+uniform int u_fbFold;        // whole-picture mirror before each copy (Fraksl's mirrors): 0 none, 1 left-right, 2 up-down, 3 both
+uniform float u_fbLayer;     // depth offset kept when the view was renormalized (keeps colors continuous)
 uniform float u_edgeSmooth;
 uniform float u_tileSeamPx;
 uniform vec2 u_focal;
@@ -254,6 +263,84 @@ vec3 drosteMapS(vec2 z, float R, float strands, float revSign, float roundness, 
 }
 vec3 drosteMap(vec2 z, float R, float strands, float revSign, float roundness) {
   return drosteMapS(z, R, strands, revSign, roundness, 0.0);
+}
+
+// ---------------- Feedback nesting ----------------
+// The picture contains copies of itself: copy i maps the frame by T_i(z) = M_i·z + v_i. A pixel is carried back
+// through the inverse of the copy that contains it (a later copy covers an earlier one) until it lies in none of
+// them; there the seed picture is drawn. Same result as a video camera pointed at its own screen once the loop has
+// settled, but computed directly, so it needs no history. With one copy the picture also continues outside the
+// frame (by T itself), so you can zoom out as well as in.
+float g_fbFP = 0.5;          // position across the ring: 0 at a copy's edge, 1 at the frame
+vec2 g_fbNb = vec2(0.0);     // the same spot as the neighboring ring draws it (for seam smoothing)
+vec2 fbInv(int i, vec2 z) {
+  vec4 m = u_fbInvM[i];
+  return vec2(m.x * z.x + m.y * z.y, m.z * z.x + m.w * z.y) + u_fbInvT[i];
+}
+// Fraksl-style mirror: the whole picture is folded across the frame's center lines before it is copied.
+vec2 fbFold(vec2 z) {
+  if (u_fbFold == 1 || u_fbFold == 3) z.x = abs(z.x);
+  if (u_fbFold == 2 || u_fbFold == 3) z.y = abs(z.y);
+  return z;
+}
+vec3 fbMap(vec2 z, float roundness) {
+  float layer = 0.0;
+  if (u_fbN == 1 && u_fbFold == 0) {
+    for (int i = 0; i < 300; i++) {                    // outside the frame: send it in through T
+      if (drosteNorm(z, roundness) <= 1.0) break;
+      z = vec2(u_fbFwd.x * z.x + u_fbFwd.y * z.y, u_fbFwd.z * z.x + u_fbFwd.w * z.y) + u_fbFwdT;
+      layer -= 1.0;
+    }
+  } else if (drosteNorm(z, roundness) > 1.0) {
+    // Outside the frame. With several copies there is no single larger picture to continue into; with a
+    // mirror the larger picture would not line up with this one. Nothing is drawn there.
+    g_fbFP = 1.0; g_fbNb = z;
+    return vec3(z, -99.0);
+  }
+  for (int k = 0; k < 300; k++) {                      // fold, then undo the copy that contains the point
+    vec2 zf = fbFold(z);
+    bool hit = false;
+    for (int i = 7; i >= 0; i--) {
+      if (i >= u_fbN) continue;
+      vec2 w = fbInv(i, zf);
+      if (drosteNorm(w, roundness) <= 1.0) {
+        z = w;
+        layer += 1.0 + 0.37 * float(i);
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) { z = zf; break; }
+  }
+  float dOut = 1.0 - drosteNorm(z, roundness);
+  float dIn = 1e9;
+  int near = 0;
+  for (int i = 0; i < 8; i++) {
+    if (i >= u_fbN) break;
+    float di = (drosteNorm(fbInv(i, z), roundness) - 1.0) * u_fbS[i];
+    if (di < dIn) { dIn = di; near = i; }
+  }
+  dIn = max(dIn, 0.0);
+  g_fbFP = clamp(dIn / max(dIn + dOut, 1e-6), 0.0, 1.0);
+  if (g_fbFP < 0.5) g_fbNb = fbInv(near, z);
+  else if (u_fbN == 1) g_fbNb = vec2(u_fbFwd.x * z.x + u_fbFwd.y * z.y, u_fbFwd.z * z.x + u_fbFwd.w * z.y) + u_fbFwdT;
+  else g_fbNb = z;
+  return vec3(z, layer);
+}
+// The one entry the shaders call: the classic conformal spiral, or feedback nesting.
+vec3 nestMap(vec2 z, float R, float strands, float revSign, float roundness) {
+  vec3 r = (u_fbOn == 1) ? fbMap(z, roundness) : drosteMapS(z, R, strands, revSign, roundness, 0.0);
+  if (r.z > -90.0) r.z += u_fbLayer;
+  return r;
+}
+float nestFP(vec2 p, float R, float roundness) {
+  if (u_fbOn == 1) return g_fbFP;
+  float inner = 1.0 / max(R, 1.05);
+  return clamp((drosteNorm(p, roundness) - inner) / max(1.0 - inner, 1e-4), 0.0, 1.0);
+}
+vec2 nestNb(vec2 p, float fp, float R) {
+  if (u_fbOn == 1) return g_fbNb;
+  return p * ((fp < 0.5) ? R : 1.0 / R);
 }
 
 // ---------------- Kaleidoscope mirror folds ----------------

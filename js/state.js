@@ -18,6 +18,9 @@
   // offsets and Kleinian heights, which leaked values between families).
   // `uniforms(p)` turns a family's parameter values into the shader's
   // generic uniforms: c (vec2), p, power, kifsSym.
+  // Eight copies around the middle, a little under 1/3 scale so each stays inside the frame: the Sierpinski carpet's rule.
+  const SF_CARPET = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
+    .map(([i, j]) => `1, 0.3, 0, 0, 0.3, ${(i * 0.68).toFixed(2)}, ${(j * 0.68).toFixed(2)}`).join('\n');
   SF.FAMILIES = {
     0: {
       name: 'Mandelbrot Set', menu: 'Mandelbrot: z² + c', formula: 'zₙ₊₁ = zₙ² + c',
@@ -84,7 +87,27 @@
     },
     11: {
       name: 'Droste Spiral', menu: 'Droste Spiral: Conformal Escher', formula: 'z′ = exp(α·ln z mod ln(r₂/r₁))',
-      view: [0, 0, 1], iter: 60, maxZoom: 1e4, params: []
+      view: [0, 0, 1], iter: 60, maxZoom: 1e4, params: [],
+      // Presets here set the pattern settings in S (key d) instead of family parameters.
+      presets: [
+        ['Fraksl Start (Twist It Yourself)', { d: { drosteFeedback: true, fbGest: true, drosteMotif: 4, drosteScale: 1.05, drosteTurn: 0, drosteMirror: 0, drosteOffX: 0, drosteOffY: 0, drosteRound: 0, patScale: 1.55 } }],
+        ['Escher Spiral (One Strand)', { d: { drosteFeedback: false, drosteMotif: 0, drosteScale: 2.5, drosteStrands: 1, drosteReverse: false, drosteRound: 1 } }],
+        ['Escher Spiral, Left-Handed (Two Strands)', { d: { drosteFeedback: false, drosteMotif: 0, drosteScale: 4, drosteStrands: 2, drosteReverse: true, drosteRound: 1 } }],
+        ['Rectangle Tunnel (Straight)', { d: { drosteFeedback: true, drosteMotif: 4, drosteScale: 1.6, drosteTurn: 0, drosteMirror: 0, drosteOffX: 0, drosteOffY: 0, drosteRound: 0 } }],
+        ['Rectangle Tunnel (Off Center)', { d: { drosteFeedback: true, drosteMotif: 4, drosteScale: 1.5, drosteTurn: 0, drosteMirror: 0, drosteOffX: 0.23, drosteOffY: 0.1, drosteRound: 0 } }],
+        ['Turning Rectangles (Right)', { d: { drosteFeedback: true, drosteMotif: 4, drosteScale: 1.5, drosteTurn: 20, drosteMirror: 0, drosteOffX: 0, drosteOffY: 0, drosteRound: 0 } }],
+        ['Turning Rectangles (Left)', { d: { drosteFeedback: true, drosteMotif: 4, drosteScale: 1.5, drosteTurn: -20, drosteMirror: 0, drosteOffX: 0, drosteOffY: 0, drosteRound: 0 } }],
+        ['Mirrored Rectangles (Left-Right Mirror)', { d: { drosteFeedback: true, drosteMotif: 4, drosteScale: 1.6, drosteTurn: 30, drosteMirror: 1, drosteOffX: 0.3, drosteOffY: 0.15, drosteRound: 0 } }],
+        ['Four-Way Mirror Kaleidoscope', { d: { drosteFeedback: true, drosteMotif: 2, drosteScale: 2.2, drosteTurn: 45, drosteMirror: 3, drosteOffX: 0.5, drosteOffY: 0.3, drosteRound: 0 } }],
+        ['Curling Gallery Frames', { d: { drosteFeedback: true, drosteMotif: 0, drosteScale: 1.8, drosteTurn: 15, drosteMirror: 0, drosteOffX: 0.22, drosteOffY: 0, drosteRound: 0 } }],
+        ['Sierpinski Triangle of Squares (3 Copies)', { d: { drosteFeedback: true, drosteMotif: 4, drosteRound: 0, drosteCopies: '1, 0.45, 0, 0, 0.45, 0, 0.5\n1, 0.45, 0, 0, 0.45, -0.5, -0.5\n1, 0.45, 0, 0, 0.45, 0.5, -0.5' } }],
+        ['Four Corners (4 Copies)', { d: { drosteFeedback: true, drosteMotif: 0, drosteRound: 0, drosteCopies: '1, 0.45, 0, 0, 0.45, -0.5, 0.5\n1, 0.45, 0, 0, 0.45, 0.5, 0.5\n1, 0.45, 0, 0, 0.45, -0.5, -0.5\n1, 0.45, 0, 0, 0.45, 0.5, -0.5' } }],
+        ['Pinwheel (4 Copies, Each Turned 90°)', { d: { drosteFeedback: true, drosteMotif: 2, drosteRound: 0, drosteCopies: '1, 0.45, 0, 0, 0.45, 0.5, 0.5\n1, 0, -0.45, 0.45, 0, -0.5, 0.5\n1, -0.45, 0, 0, -0.45, -0.5, -0.5\n1, 0, 0.45, -0.45, 0, 0.5, -0.5' } }],
+        ['Sierpinski Carpet (8 Copies)', { d: { drosteFeedback: true, drosteMotif: 1, drosteRound: 0, drosteCopies: SF_CARPET } }],
+        ['Mirror Pair (2 Copies)', { d: { drosteFeedback: true, drosteMotif: 2, drosteRound: 1, drosteCopies: '1, 0.55, 0, 0, 0.55, -0.42, 0\n1, -0.55, 0, 0, 0.55, 0.42, 0' } }],
+        ['Two Turned Copies', { d: { drosteFeedback: true, drosteMotif: 0, drosteRound: 1, drosteCopies: '1, 0.476, -0.275, 0.275, 0.476, -0.42, 0\n1, 0.476, 0.275, -0.275, 0.476, 0.42, 0' } }],
+        ['Round Turning Checkerboard', { d: { drosteFeedback: true, drosteMotif: 1, drosteScale: 2, drosteTurn: -30, drosteMirror: 0, drosteOffX: 0.2, drosteOffY: 0, drosteRound: 1 } }]
+      ]
     },
     12: {
       name: 'Kaleidoscopic IFS', menu: 'Kaleidoscopic IFS: Sierpinski / Koch', formula: 'pₙ₊₁ = R(θ)[s·fold(pₙ) − (s−1)v]',
@@ -287,6 +310,13 @@
     // Add-on: Droste spiral lens (also the settings of the Droste Spiral family)
     drosteLens: false, drosteScale: 2.5, drosteStrands: 1, drosteReverse: false, drosteTiling: false,
     drosteRound: 1.0, drosteMotif: 0, edgeSmooth: 0,
+    // Feedback nesting (Escher twist off): the copy turns by drosteTurn degrees (negative = the other way) and its
+    // center sits at (drosteOffX, drosteOffY) in frame units. drosteMirror folds the whole picture before each copy,
+    // like Fraksl's mirrors (0 none, 1 left-right, 2 up-down, 3 both). fbGest: plain gestures change the copy.
+    drosteFeedback: false, drosteTurn: 25, drosteMirror: 0, drosteOffX: 0, drosteOffY: 0, fbGest: false,
+    // A list of copies typed in the Copies box (empty: the sliders describe one copy). drosteLayer is the depth
+    // already skipped by renormalizing the view, so colors stay put while you zoom in forever.
+    drosteCopies: '', drosteLayer: 0,
     turtleCustom: SF.turtle.DEFAULT_TEXT,
     // Add-on: kaleidoscope
     kaleidoMode: 0, kaleidoN: 6, motifOn: false,
@@ -411,16 +441,16 @@
   SF.tilingActive = () => S.kaleidoMode === 6 && S.type !== 11 && !SF.noAddOns();
   // A pattern is laid over the fractal. (The Droste Spiral and Kaleidoscope families
   // are patterns by themselves and keep the plain view behavior.)
-  SF.patternActive = () => S.type !== 11 && !SF.noAddOns() && (S.kaleidoMode > 0 || S.drosteLens || S.type === 15);
+  SF.patternActive = () => S.type === 11 || (!SF.noAddOns() && (S.kaleidoMode > 0 || S.drosteLens || S.type === 15));
   // True when Shift-drag / touch pattern mode has something to move: the pattern,
   // or the image/Droste-family crosshairs.
   SF.focalModeActive = () => SF.patternActive() || S.type === 11 || (S.useImage && S.hasImage);
 
   // Droste Spiral family with an image: the spiral is the pattern and the image is what
   // moves inside it, so plain gestures move the image and Shift moves the spiral.
-  SF.imageInSpiral = () => S.type === 11 && S.useImage && S.hasImage;
+  SF.imageInSpiral = () => false;   // (the family now keeps the spiral in the pattern frame, like the lens)
 
-  const TILE_MIN = 0.012, TILE_MAX = 0.8, PAT_MIN = 0.15, PAT_MAX = 8;
+  const TILE_MIN = 0.012, TILE_MAX = 40, PAT_MIN = 0.15, PAT_MAX = 1e4;   // plain gestures zoom patterns now, so let them go deep
   SF.TILE_MIN = TILE_MIN;
   SF.TILE_MAX = TILE_MAX;
   const winNorm = (clientX, clientY) => {
@@ -431,8 +461,8 @@
   // Slide the pattern by a screen movement (pixels).
   SF.patternMoveByScreen = function (dx, dy) {
     const m = Math.min(window.innerWidth, window.innerHeight);
-    S.patX = SF.clamp(S.patX + dx / m, -200, 200);
-    S.patY = SF.clamp(S.patY - dy / m, -200, 200);
+    S.patX = SF.clamp(S.patX + dx / m, -3e4, 3e4);
+    S.patY = SF.clamp(S.patY - dy / m, -3e4, 3e4);
   };
 
   // Move, scale and rotate the pattern like the fingers do: the pattern point under
@@ -441,14 +471,16 @@
   SF.patternTransform = function (x0, y0, x1, y1, factor, dAng) {
     const tiling = SF.tilingActive();
     const old = tiling ? S.tileSize : S.patScale;
-    const nw = SF.clamp(old * factor, tiling ? TILE_MIN : PAT_MIN, tiling ? TILE_MAX : PAT_MAX);
+    // A nest (Droste & Feedback) is renormalized as you go, so its pattern can be zoomed far in.
+    const pMax = PAT_MAX;   // a nest renormalizes before this; elsewhere, number precision sets the limit
+    const nw = SF.clamp(old * factor, tiling ? TILE_MIN : PAT_MIN, tiling ? TILE_MAX : pMax);
     const f = nw / old;
     if (tiling) S.tileSize = nw; else S.patScale = nw;
     const [ox, oy] = winNorm(x0, y0), [nx, ny] = winNorm(x1, y1);
     const c = Math.cos(dAng), s = Math.sin(dAng);
     const px = S.patX - ox, py = S.patY - oy;
-    S.patX = SF.clamp(nx + f * (c * px - s * py), -200, 200);
-    S.patY = SF.clamp(ny + f * (s * px + c * py), -200, 200);
+    S.patX = SF.clamp(nx + f * (c * px - s * py), -3e4, 3e4);
+    S.patY = SF.clamp(ny + f * (s * px + c * py), -3e4, 3e4);
     S.patRot += dAng;
     if (tiling && SF.controls && SF.controls.syncPatternUI) SF.controls.syncPatternUI();
   };
@@ -456,6 +488,7 @@
   SF.resetPattern = function () {
     S.patX = S.patY = 0; S.patRot = 0; S.patScale = 1; S.tileSize = 0.22;
     S.focalX = S.focalY = 0;
+    S.drosteLayer = 0;
   };
 
   // Move the image / Droste-family crosshairs (focal offset).

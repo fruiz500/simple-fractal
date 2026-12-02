@@ -44,6 +44,7 @@
     scheduled = false;
     if (contextLost) return;
     if (SF.exporting) { SF.requestRender(false, true); return; }
+    if (SF.nest) SF.nest.renormalize();      // nested pictures: swap a deep view for the same view one copy in, so zoom never runs out
     const dpr = pixelRatio();
     const w = Math.max(1, Math.round(window.innerWidth * dpr));
     const h = Math.max(1, Math.round(window.innerHeight * dpr));

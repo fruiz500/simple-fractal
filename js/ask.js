@@ -32,7 +32,10 @@
           p.names ? { valueNames: p.names } : {}));
       }
       if (F.presets) {
-        o.presets = F.presets.map(([name, v]) => ({ name, set: Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'tc').map(([k, x]) => ['p_' + k, x])) }));
+        const DK = { drosteFeedback: 'dfb', drosteTurn: 'dft', drosteMirror: 'dfm', drosteOffX: 'dfx', drosteOffY: 'dfy', fbGest: 'dfg', patScale: 'ps', drosteScale: 'ds', drosteStrands: 'dn', drosteReverse: 'dr', drosteRound: 'drd', drosteMotif: 'dm', drosteCopies: 'dfc' };
+        o.presets = F.presets.map(([name, v]) => ({ name, set: Object.assign(
+          Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'tc' && k !== 'd').map(([k, x]) => ['p_' + k, x])),
+          Object.fromEntries(Object.entries(v.d || {}).map(([k, x]) => [DK[k], x === true ? 1 : x === false ? 0 : k === 'drosteCopies' ? String(x).split('\n').join(';') : x]))) }));
       }
       if (f === 16) o.ifs = Object.entries(SF.ifs.PRESETS).map(([key, p]) => ({ key, name: p.label, view: { x: p.view[0], y: p.view[1], z: p.view[2] } }));
       if (SF.noAddOns(f)) o.addOns = false;
@@ -55,7 +58,7 @@ A view is an address: key=value pairs joined by &, like the app's own links. Key
 - x, y: center of the window in the family's plane. z: zoom; 1 is the family's normal view, about 3.2 units across the window's shorter side divided by z. a: rotation in degrees.
 - it: iterations, within the family's range. p_<key>: the family's parameters, within min..max (valueNames list what whole-number values mean).
 - pal: palette index; fr: color band frequency (0.15 to 30, 1.5 normal; higher means more, narrower bands); ph: palette phase 0..1; hu: hue shift 0..360.
-- Add-ons, only for families without addOns:false: km kaleidoscope mode (catalog list; 0 off); kn mirror sectors 2..16 for km 1 and 5; with km=6 an aperiodic tiling: tt tiling id, ts tile size; with km=7 a hyperbolic tiling (Escher's Circle Limit) and kn 0..9 picks {p,q} from [{4,5},{5,4},{3,7},{7,3},{6,4},{4,6},{8,3},{3,8},{5,5},{4,8}]; fo=1 draws the mirror lines of modes 1 to 5 and 7; dl=1 the Droste spiral lens.
+- Add-ons, only for families without addOns:false: km kaleidoscope mode (catalog list; 0 off); kn mirror sectors 2..16 for km 1 and 5; with km=6 an aperiodic tiling: tt tiling id, ts tile size; with km=7 a hyperbolic tiling (Escher's Circle Limit) and kn 0..9 picks {p,q} from [{4,5},{5,4},{3,7},{7,3},{6,4},{4,6},{8,3},{3,8},{5,5},{4,8}]; fo=1 draws the mirror lines of modes 1 to 5 and 7; dl=1 the Droste spiral lens; with dl=1 or f=11 also dfb=1 for feedback nesting (the copy turns by dft degrees, negative = left, and sits at dfx, dfy in -1..1; dfm folds the whole picture before each copy: 0 none, 1 left-right, 2 up-down, 3 both), ds scale ratio 1.02..6, dv=2 with f=11 (always add it: x,y,z,a then move the seed inside the nest, and px,py,ps,pr move the nest), dn strands 0..4, dr=1 reverse spiral, drd roundness 0..1, dm motif (f=11 only; 0 gallery, 1 checkerboard, 2 rings, 4 plain rectangle); dfc = up to 8 copies for feedback nesting, each "prob,a,b,c,d,e,f" (prob unused; x'=a·x+b·y+e, y'=c·x+d·y+f, in a frame spanning -1..1; every copy must be smaller than the frame, |ad-bc|<1) joined by ';', which replaces the dft/dfm/dfo sliders.
 - ifs=<key> chooses the shape in family 16.
 Rules: start from a family's default view or a preset when one fits, and only zoom to places you are sure contain structure. Keep every value in range. Make the suggestions differ from each other (different families or settings). Use only the keys above.
 Examples of good answers: a fern is f=16&ifs=fern; frost, lightning or a snowflake's branching is a Julia dendrite, f=1&p_cx=0&p_cy=1 (check the parameter names in the catalog); a nautilus or seashell is a spiral, such as f=0&x=-0.7453&y=0.1127&z=300 (a seahorse-valley spiral) or the Droste family; a coral or tree is an IFS preset or a turtle-graphics plant (f=24, p_a 11 to 14); a Koch snowflake is f=24&p_a=0&p_n=5, a space-filling maze is the Hilbert curve f=24&p_a=5&p_n=6; a snowflake can also be f=0 with km=1&kn=6; Escher-like or stained glass is a kaleidoscope or km=7.

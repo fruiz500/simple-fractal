@@ -376,18 +376,20 @@ vec3 shadeEscape(Res r, float h, vec2 gradH, bool folded, float drosteLayer, flo
   const SHADE_DROSTE = `
 vec3 shadeDrosteAt(vec3 dm, out float hgt);
 vec3 shadeDroste(vec2 c, float revSign, out float hgt) {
-  vec3 dm = drosteMap(c, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
-  vec3 col = shadeDrosteAt(dm, hgt);
+  vec3 dm = nestMap(c, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
+  vec3 col = shadeDrosteAt(dm, hgt);      // c: pattern coordinates
   // The ring number jumps by the number of strands once around the center (a branch cut along the
   // negative x axis), which would draw a straight seam. Where the picture is colored by ring number,
   // cross-fade with the other side's version over a few degrees; at the cut both weigh half.
-  if (u_useImage == 0 && u_drosteStrands > 0.5) {
+  if (u_fbOn == 0 && u_useImage == 0 && u_drosteStrands > 0.5) {
     float a = atan(c.y, c.x);
     float dist = PI - abs(a);
     float wc = 0.5 * (1.0 - smoothstep(0.0, 0.14, dist));
     if (wc > 0.0) {
       float h2;
-      vec3 col2 = shadeDrosteAt(drosteMapS(c, u_drosteScale, u_drosteStrands, revSign, u_drosteRound, -sign(a) * TAU), h2);
+      vec3 dm2 = drosteMapS(c, u_drosteScale, u_drosteStrands, revSign, u_drosteRound, -sign(a) * TAU);
+      dm2.z += u_fbLayer;
+      vec3 col2 = shadeDrosteAt(dm2, h2);
       col = mix(col, col2, wc);
       hgt = mix(hgt, h2, wc);
     }
@@ -395,20 +397,27 @@ vec3 shadeDroste(vec2 c, float revSign, out float hgt) {
   return col;
 }
 vec3 shadeDrosteAt(vec3 dm, out float hgt) {
-  vec2 p = dm.xy;
+  if (dm.z < -90.0) { hgt = 0.0; return vec3(0.012, 0.016, 0.03); }     // outside a multi-copy or mirrored frame
   float R = max(u_drosteScale, 1.05);
   float inner = 1.0 / R;
-  float framePos = clamp((drosteNorm(p, u_drosteRound) - inner) / max(1.0 - inner, 1e-4), 0.0, 1.0);
+  float fpNest = nestFP(dm.xy, R, u_drosteRound);
   float layer = dm.z;
+  // The seed's own coordinates: the view (pan, zoom, turn) moves the seed inside the frame. At the
+  // family's starting view this is the identity, so the seed sits exactly in the frame.
+  vec2 p = u_centerHi + (dm.x * u_axisXHi + dm.y * u_axisYHi) / 3.2;
+  vec2 nb0 = nestNb(dm.xy, fpNest, R);
+  vec2 nbP = u_centerHi + (nb0.x * u_axisXHi + nb0.y * u_axisYHi) / 3.2;
+  float framePos = clamp((drosteNorm(p, u_drosteRound) - inner) / max(1.0 - inner, 1e-4), 0.0, 1.0);
+  if (u_fbOn == 1) framePos = clamp(1.0 - (1.0 - drosteNorm(p, u_drosteRound)) / max(1.0 - inner, 1e-4), 0.0, 1.0);
   vec3 col;
   hgt = framePos;
   if (u_useImage == 1) {
     col = sampleImage(p, u_focal);
-    float edgeDist = min(framePos, 1.0 - framePos);
+    float edgeDist = min(fpNest, 1.0 - fpNest);
     if (u_edgeSmooth > 0.001) {
       // Cross-fade with the picture as the neighboring cell draws it (one ring in or out).
       float w = 0.5 * (1.0 - smoothstep(0.0, u_edgeSmooth * 0.45, edgeDist));
-      if (w > 0.0) col = mix(col, sampleImage(p * ((framePos < 0.5) ? R : 1.0 / R), u_focal), w);
+      if (w > 0.0) col = mix(col, sampleImage(nbP, u_focal), w);
     } else {
       col = mix(col, vec3(0.95, 0.92, 0.86), exp(-edgeDist * 28.0) * 0.14);
     }
@@ -425,6 +434,12 @@ vec3 shadeDrosteAt(vec3 dm, out float hgt) {
     col = mix(col, getPalette(t + 0.45, u_palette) * 1.15, border * 0.65);
     col = mix(col, vec3(0.96, 0.95, 0.92), miter * 0.22);
     hgt = framePos * 0.6 + tiles * 0.25 + border * 0.35;
+  } else if (u_drosteMotif == 4) {        // plain frame outline, colored by how deep the copy is
+    float line = smoothstep(0.90, 0.94, framePos);
+    float glow = pow(framePos, 6.0);
+    vec3 ink = getPalette(layer * 0.09 * u_freq + u_phase, u_palette);
+    col = mix(vec3(0.012, 0.016, 0.03) + ink * 0.05 * framePos, ink * 1.1, max(line, glow * 0.35));
+    hgt = line * 0.6;
   } else if (u_drosteMotif == 1) {        // checkerboard portal
     float n = 8.0;
     float chk = mod(floor((p.x + 1.0) * 0.5 * n) + floor((p.y + 1.0) * 0.5 * n) + layer, 2.0);
@@ -618,15 +633,16 @@ void main() {
       // endlessly toward the center (Escher's "Smaller and Smaller" idea).
       vec2 tq = ndc, tFrag = gl_FragCoord.xy;
       float fpT = 0.5, RT = 1.0;
-      vec2 pT = vec2(0.0);
+      vec2 pT = vec2(0.0), nbT = vec2(0.0);
       if (spiralTiles) {
-        vec3 dm = drosteMap(pc, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
+        vec3 dm = nestMap(pc, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
         RT = max(u_drosteScale, 1.05);
-        fpT = clamp((drosteNorm(dm.xy, u_drosteRound) - 1.0 / RT) / max(1.0 - 1.0 / RT, 1e-4), 0.0, 1.0);
+        fpT = nestFP(dm.xy, RT, u_drosteRound);
+        nbT = nestNb(dm.xy, fpT, RT);
         pT = dm.xy;
         tq = patternToWindow(pT);
         tFrag = tileMapPx(tq);
-        drosteLayer += dm.z;
+        drosteLayer += (dm.z > -90.0 ? dm.z : 0.0);
         // Keep outlines about as wide on screen as usual: map pixels per screen pixel here.
         float mpp = min(length(dFdx(tFrag)) + length(dFdy(tFrag)), 16.0) * 0.5;
         g_edgeK = max(1, int(mpp * max(1.0, u_res.y / 700.0) + 0.5));
@@ -638,7 +654,7 @@ void main() {
         // Across the ring seam: the same spot one turn of the spiral in or out.
         float wl = 0.5 * (1.0 - smoothstep(0.0, u_edgeSmooth * 0.45, min(fpT, 1.0 - fpT)));
         if (wl > wSeam) {
-          vec2 tq2 = patternToWindow(pT * ((fpT < 0.5) ? RT : 1.0 / RT));
+          vec2 tq2 = patternToWindow(nbT);
           float t2;
           content1 = tileFrame(tileIdAt(ivec2(tileMapPx(tq2))), tq2, t2);
           wSeam = wl;
@@ -699,24 +715,24 @@ void main() {
       content = pc / 3.2;
     }
     if (u_drosteLens == 1 && !spiralTiles && !useMotif) {
-      vec3 dm = drosteMap(pc, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
+      vec3 dm = nestMap(pc, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
       float Rl = max(u_drosteScale, 1.05);
-      float innerL = 1.0 / Rl;
-      float fpL = clamp((drosteNorm(dm.xy, u_drosteRound) - innerL) / max(1.0 - innerL, 1e-4), 0.0, 1.0);
+      float fpL = nestFP(dm.xy, Rl, u_drosteRound);
+      vec2 nbL = nestNb(dm.xy, fpL, Rl);
       vec2 pw = dm.xy;
       if (wSeam > 0.0) {                // a tile seam is also in view: send its other side through the lens
-        vec3 dm1 = drosteMap(content1 * 3.2, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
+        vec3 dm1 = nestMap(content1 * 3.2, u_drosteScale, u_drosteStrands, revSign, u_drosteRound);
         content1 = dm1.xy * (1.85 / 3.2);
       }
       if (u_edgeSmooth > 0.001) {
         float wl = 0.5 * (1.0 - smoothstep(0.0, u_edgeSmooth * 0.45, min(fpL, 1.0 - fpL)));
         if (wl > wSeam) {
-          content1 = pw * ((fpL < 0.5) ? Rl : 1.0 / Rl) * (1.85 / 3.2);
+          content1 = nbL * (1.85 / 3.2);
           wSeam = wl;
         }
       }
       content = pw * (1.85 / 3.2);
-      drosteLayer += dm.z;
+      drosteLayer += (dm.z > -90.0 ? dm.z : 0.0);
     }
     c = u_centerHi + content.x * u_axisXHi + content.y * u_axisYHi;
     cB = u_centerHi + content1.x * u_axisXHi + content1.y * u_axisYHi;
@@ -725,8 +741,9 @@ void main() {
 #endif
 
 #if FTYPE == 11
+  // The nest lives in the pattern frame (Shift gestures); the seed inside it follows the view (plain gestures).
   float hgt;
-  col = shadeDroste(c, revSign, hgt);
+  col = shadeDroste(patternCoord(ndc), revSign, hgt);
   vec2 g = vec2(dFdx(hgt), dFdy(hgt));
   col = applyRelief(col, -g * 22.0, 0.42, 0.74, 0.38);
 #elif FTYPE == 15

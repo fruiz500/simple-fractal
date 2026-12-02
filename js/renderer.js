@@ -304,6 +304,9 @@ void main() {
   const f1 = (P, n, v) => { const l = L(P, n); if (l) gl.uniform1f(l, v); };
   const i1 = (P, n, v) => { const l = L(P, n); if (l) gl.uniform1i(l, v); };
   const f2 = (P, n, a, b) => { const l = L(P, n); if (l) gl.uniform2f(l, a, b); };
+  const v1 = (P, n, a) => { const l = L(P, n); if (l) gl.uniform1fv(l, a); };
+  const v2 = (P, n, a) => { const l = L(P, n); if (l) gl.uniform2fv(l, a); };
+  const v4 = (P, n, a) => { const l = L(P, n); if (l) gl.uniform4fv(l, a); };
   const f3 = (P, n, a, b, c) => { const l = L(P, n); if (l) gl.uniform3f(l, a, b, c); };
 
   function setUniforms(P, w, h, pano) {
@@ -353,6 +356,16 @@ void main() {
     f1(P, 'u_drosteReverse', S.drosteReverse ? 1 : 0);
     f1(P, 'u_drosteRound', S.drosteRound);
     i1(P, 'u_drosteMotif', S.drosteMotif);
+    i1(P, 'u_fbOn', (S.drosteFeedback || S.drosteCopies) ? 1 : 0);
+    if (S.drosteFeedback || S.drosteCopies) {
+      const U = SF.nest.uniforms();
+      i1(P, 'u_fbN', U.n);
+      i1(P, 'u_fbFold', U.fold);
+      v4(P, 'u_fbInvM', U.invM); v2(P, 'u_fbInvT', U.invT); v1(P, 'u_fbS', U.sc);
+      const lf = L(P, 'u_fbFwd'); if (lf) gl.uniform4fv(lf, U.fwd);
+      f2(P, 'u_fbFwdT', U.fwdT[0], U.fwdT[1]);
+    }
+    f1(P, 'u_fbLayer', S.drosteLayer || 0);
     f1(P, 'u_edgeSmooth', S.edgeSmooth);
     const tv = tileMapView(w, h);
     f1(P, 'u_tileSeamPx', SF.tilingActive() ? S.edgeSmooth * 0.25 * S.tileSize * tv.ppu : 0);

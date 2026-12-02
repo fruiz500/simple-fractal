@@ -28,7 +28,7 @@
     if (S.phase) q.set('ph', num(S.phase, 3));
     if (S.hue) q.set('hu', Math.round(S.hue));
     if (S.kaleidoMode) { q.set('km', S.kaleidoMode); q.set('kn', S.kaleidoN); }
-    if (S.kaleidoMode || S.drosteLens) {
+    if (S.kaleidoMode || S.drosteLens || S.type === 11) {
       if (S.patX || S.patY) { q.set('px', num(S.patX, 4)); q.set('py', num(S.patY, 4)); }
       if (S.patRot) q.set('pr', num(S.patRot * 180 / Math.PI, 2));
       if (S.patScale !== 1) q.set('ps', num(S.patScale, 3));
@@ -41,6 +41,24 @@
       if (S.tileType === 'hat' && S.tileShape !== -1) q.set('tsh', num(S.tileShape, 3));
     }
     if (S.drosteLens) q.set('dl', 1);
+    if (S.drosteLens || S.type === 11) {
+      // The nesting's own settings (they used to be left out of links; defaults are 2.5, 1 strand, not reversed, round, Escher frame)
+      if (S.drosteScale !== 2.5) q.set('ds', num(S.drosteScale, 3));
+      if (S.drosteStrands !== 1) q.set('dn', S.drosteStrands);
+      if (S.drosteReverse) q.set('dr', 1);
+      if (S.drosteRound !== 1) q.set('drd', num(S.drosteRound, 3));
+      if (S.type === 11 && S.drosteMotif !== 0 && S.drosteMotif !== 3) q.set('dm', S.drosteMotif);   // the loaded image cannot travel in a link
+    }
+    if (S.drosteLayer && (S.drosteLens || S.type === 11)) q.set('dfl', num(S.drosteLayer, 4));
+    if (S.type === 11) q.set('dv', 2);       // the nest is in the pattern frame and the view moves the seed
+    if (S.drosteFeedback && (S.drosteLens || S.type === 11)) {
+      q.set('dfb', 1); q.set('dft', S.drosteTurn);
+      if (S.drosteCopies) q.set('dfc', S.drosteCopies.trim().split(/\r?\n/).filter(Boolean).join(';'));
+      if (S.drosteMirror) q.set('dfm', S.drosteMirror);
+      if (S.drosteOffX) q.set('dfx', num(S.drosteOffX, 4));
+      if (S.drosteOffY) q.set('dfy', num(S.drosteOffY, 4));
+      if (S.fbGest) q.set('dfg', 1);
+    }
     if (S.drosteLens && S.kaleidoMode === 6 && S.drosteTiling) q.set('dt', 1);
     if (S.type === 16) {
       q.set('ifs', S.ifsPreset);
@@ -83,10 +101,10 @@
     S.phase = SF.clamp(n('ph', 0), 0, 1);
     S.hue = SF.clamp(n('hu', 0), 0, 360);
     S.kaleidoMode = Math.round(SF.clamp(n('km', 0), 0, 7));
-    S.patX = SF.clamp(n('px', 0), -200, 200);
-    S.patY = SF.clamp(n('py', 0), -200, 200);
+    S.patX = SF.clamp(n('px', 0), -3e4, 3e4);
+    S.patY = SF.clamp(n('py', 0), -3e4, 3e4);
     S.patRot = n('pr', 0) * Math.PI / 180;
-    S.patScale = SF.clamp(n('ps', 1), 0.15, 8);
+    S.patScale = SF.clamp(n('ps', 1), 0.15, 1e4);
     S.tileType = SF.tiling.byId(q.get('tt')).id;
     S.tileSize = SF.clamp(n('ts', 0.22), SF.TILE_MIN, SF.TILE_MAX);
     S.tileOutline = q.get('to') !== '0';
@@ -96,6 +114,26 @@
     if (q.has('kn')) S.kaleidoN = Math.round(SF.clamp(n('kn', 6), S.kaleidoMode === 7 ? 0 : 2, S.kaleidoMode === 7 ? SF.HYPER.length - 1 : 16));
     S.drosteLens = q.get('dl') === '1';
     S.drosteTiling = q.get('dt') === '1';
+    S.drosteScale = SF.clamp(n('ds', 2.5), 1.02, 6);
+    S.drosteStrands = Math.round(SF.clamp(n('dn', 1), 0, 4));
+    S.drosteReverse = q.get('dr') === '1';
+    S.drosteRound = SF.clamp(n('drd', 1), 0, 1);
+    S.drosteMotif = Math.round(SF.clamp(n('dm', 0), 0, 4));
+    if (S.drosteMotif === 3) S.drosteMotif = 0;
+    S.drosteFeedback = q.get('dfb') === '1';
+    S.drosteCopies = '';
+    if (S.drosteFeedback && q.has('dfc')) {
+      const txt = q.get('dfc').slice(0, 2000).replace(/;/g, '\n');
+      if (SF.nest.parse(txt).ok) S.drosteCopies = txt;
+    }
+    S.drosteLayer = S.drosteFeedback || S.drosteLens || t === 11 ? n('dfl', 0) : 0;
+    S.drosteTurn = SF.clamp(n('dft', 25), -180, 180);
+    S.drosteMirror = Math.round(SF.clamp(n('dfm', 0), 0, 3));
+    // dfo (older links): the copy's distance off center along +x, as a share of the room left.
+    S.drosteOffX = q.has('dfx') ? SF.clamp(n('dfx', 0), -1, 1) : SF.clamp(n('dfo', 0), 0, 0.95) * (1 - 1 / Math.max(S.drosteScale, 1.01));
+    S.drosteOffY = SF.clamp(n('dfy', 0), -1, 1);
+    S.fbGest = q.get('dfg') === '1';
+    if (t === 11 && q.get('dv') !== '2' && !q.has('px') && !q.has('ps') && !q.has('pr')) SF.nest.legacyView();
     SF.controls.syncAll();
     return true;
   };

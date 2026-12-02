@@ -8,6 +8,7 @@
   const S = SF.state;
   const $ = SF.$;
   const syncers = [];   // functions that copy state -> controls
+  let copiesDirty = false;   // the Copies box holds text that was typed but not applied yet
 
   // Bind a range slider to a state field. `toSlider`/`fromSlider` convert when
   // the slider scale differs from the stored value (e.g. log frequency).
@@ -127,6 +128,8 @@
     if (resetView) {
       [S.cx, S.cy, S.zoom] = fam.view;
       S.angle = 0;
+      S.drosteLayer = 0;
+      if (t === 11 && prev !== 11) SF.resetPattern();     // the nest starts centered and unscaled
     }
     S.maxIter = fam.iter;
     S.orbitPt = null;
@@ -232,10 +235,19 @@
     $('row-tile-mirror').classList.toggle('hidden', !(tiling && SF.tiling.byId(S.tileType).chiral));
     $('row-anim-turn').classList.toggle('hidden', !fam.turnKey);
     $('section-droste').classList.toggle('hidden', own);
-    $('droste-section-label').textContent = isDroste ? 'Droste Spiral Settings' : 'Add-On: Droste Spiral Lens';
+    $('droste-section-label').textContent = isDroste ? 'Droste & Feedback Settings' : 'Add-On: Droste & Feedback Lens';
     $('droste-lens-row').classList.toggle('hidden', isDroste);
     $('droste-group').classList.toggle('hidden', !isDroste && !S.drosteLens);
     $('droste-motif-row').classList.toggle('hidden', !isDroste);
+    const fbk = !!S.drosteFeedback;
+    for (const id of ['row-droste-strands', 'row-droste-reverse']) $(id).classList.toggle('hidden', fbk);
+    const cust = !!S.drosteCopies;
+    $('row-droste-turn').classList.toggle('hidden', !fbk || cust);
+    $('row-droste-fbgest').classList.toggle('hidden', !fbk);
+    $('row-droste-mirror').classList.toggle('hidden', !fbk);
+    $('row-droste-copies').classList.toggle('hidden', !fbk);
+    $('row-droste-scale').classList.toggle('hidden', cust);
+    $('row-droste-escher').classList.toggle('hidden', cust);
     $('section-image').classList.toggle('hidden', own);
     $('orbit-row').classList.toggle('hidden', !fam.orbit);
     $('precision-select').disabled = !fam.df64;
@@ -248,7 +260,7 @@
 
   // Copy the tile size (changed by gestures) back to its slider.
   C.syncPatternUI = function () {
-    const lt = Math.log(SF.TILE_MAX / SF.TILE_MIN);
+    const lt = Math.log(0.8 / SF.TILE_MIN);   // the slider's range; gestures can zoom the tiles much further
     $('param-tile-size').value = 100 * Math.log(S.tileSize / SF.TILE_MIN) / lt;
     $('val-tile-size').textContent = S.tileSize.toFixed(3);
   };
@@ -376,6 +388,14 @@
       const i = parseInt(e.target.value, 10);
       if (!fam.presets || !Number.isFinite(i)) return;
       const pv = Object.assign({}, fam.presets[i][1]);
+      if (pv.d) {
+        S.drosteCopies = ''; copiesDirty = false;
+        if (S.type === 11) { SF.resetPattern(); S.cx = S.cy = 0; S.zoom = 1; S.angle = 0; }
+        Object.assign(S, pv.d); delete pv.d;
+        S.drosteLayer = 0;
+        S.useImage = S.drosteMotif === 3 && S.hasImage;
+        C.syncAll();
+      }
       if (pv.tc !== undefined) { S.turtleCustom = pv.tc; delete pv.tc; }     // a preset may carry the rules of a custom turtle system
       Object.assign(S.params[S.type], pv);
       buildFamilyParams();
@@ -517,7 +537,7 @@
       return `a : b = ${Math.pow(3, v / 2).toFixed(2)}`;
     });
     // Tile size on a log scale: the useful range spans a factor of about 65.
-    const lt = Math.log(SF.TILE_MAX / SF.TILE_MIN);
+    const lt = Math.log(0.8 / SF.TILE_MIN);   // the slider's range; gestures can zoom the tiles much further
     bindRange('param-tile-size', 'val-tile-size', 'tileSize', (v) => v.toFixed(3), {
       toSlider: (v) => 100 * Math.log(v / SF.TILE_MIN) / lt,
       fromSlider: (v) => SF.TILE_MIN * Math.exp(lt * v / 100)
@@ -537,6 +557,7 @@
     // Add-on: Droste
     bindCheck('opt-droste-lens', 'drosteLens', syncVisibility);
     bindSelect('droste-motif', 'drosteMotif', (v) => parseInt(v, 10), () => {
+      if (S.drosteMotif === 4) S.drosteRound = 0;     // a rectangle seed wants square corners (Roundness slider changes it)
       if (S.drosteMotif === 3) {
         S.useImage = true;
         if (!S.hasImage) $('image-input').click();
@@ -548,6 +569,67 @@
     bindRange('param-droste-scale', 'val-droste-scale', 'drosteScale', (v) => v.toFixed(2));
     bindRange('param-droste-strands', 'val-droste-strands', 'drosteStrands', (v) => String(Math.round(v)));
     bindCheck('opt-droste-reverse', 'drosteReverse');
+    // "Escher Twist" is the classic conformal spiral; unticked, the nesting is feedback (copies that turn, mirror, shift)
+    const escher = $('opt-droste-escher');
+    escher.addEventListener('change', () => { S.drosteFeedback = !escher.checked; syncVisibility(); SF.requestRender(false); });
+    syncers.push(() => { escher.checked = !S.drosteFeedback; });
+    // The Copies box shows the line(s) that make the picture: the sliders' one copy (kept up to date), or your own list
+    const copiesBox = $('droste-copies');
+    const showCopies = () => { copiesBox.value = S.drosteCopies || SF.nest.sliderLine(); copiesDirty = false; };
+    const refreshCopies = () => { if (!copiesDirty || !S.drosteCopies) showCopies(); };   // typed text is kept until applied
+    copiesBox.addEventListener('input', () => { copiesDirty = true; });
+    syncers.push(refreshCopies);
+    bindRange('param-droste-turn', 'val-droste-turn', 'drosteTurn', (v) => `${v > 0 ? 'right ' : v < 0 ? 'left ' : ''}${Math.abs(Math.round(v))}°`,
+      { onChange: refreshCopies });
+    bindSelect('droste-mirror', 'drosteMirror', (v) => parseInt(v, 10), () => { S.drosteLayer = 0; refreshCopies(); });
+    bindCheck('opt-droste-fbgest', 'fbGest', () => {
+      if (S.fbGest) SF.toast('Drag moves the copies; twist and pinch (or right-drag, wheel) turn and size them. Hold Shift to move the whole nest.');
+    });
+    // Fraksl gestures change the copy: show the new values without rebuilding the panel.
+    C.syncFeedbackUI = function () {
+      $('param-droste-turn').value = S.drosteTurn;
+      $('val-droste-turn').textContent = `${S.drosteTurn > 0 ? 'right ' : S.drosteTurn < 0 ? 'left ' : ''}${Math.abs(Math.round(S.drosteTurn))}°`;
+      $('param-droste-scale').value = S.drosteScale;
+      $('val-droste-scale').textContent = S.drosteScale.toFixed(2);
+      refreshCopies();
+    };
+    $('param-droste-scale').addEventListener('input', refreshCopies);
+    $('droste-copies-apply').addEventListener('click', () => {
+      const res = SF.nest.parse(copiesBox.value);
+      if (!res.ok) { status('droste-copies-status', res.error, true); return; }
+      S.drosteFeedback = true;
+      S.drosteLayer = 0;
+      copiesDirty = false;
+      if (SF.nest.toSliders(copiesBox.value)) {
+        status('droste-copies-status', 'One turned, shrunk copy: the sliders now hold it.', false);
+      } else {
+        S.drosteCopies = copiesBox.value.trim();
+        status('droste-copies-status', `${res.maps.length} cop${res.maps.length === 1 ? 'y' : 'ies'} in use.`, false);
+      }
+      C.syncAll(); SF.requestRender(false);
+    });
+    $('droste-copies-sliders').addEventListener('click', () => {
+      S.drosteCopies = '';
+      S.drosteLayer = 0;
+      copiesDirty = false;
+      status('droste-copies-status', '');
+      C.syncAll(); SF.requestRender(false);
+    });
+    bindSaved('droste', { sel: 'droste-saved', name: 'droste-save-name', save: 'droste-save', del: 'droste-delete' },
+      () => {
+        const res = SF.nest.parse(copiesBox.value);
+        if (!res.ok) { status('droste-copies-status', res.error, true); return null; }
+        return { text: copiesBox.value.trim(), round: S.drosteRound };
+      },
+      (d) => {
+        const res = SF.nest.parse(d.text);
+        if (!res.ok) { status('droste-copies-status', res.error, true); return; }
+        S.drosteFeedback = true; S.drosteLayer = 0; copiesDirty = false;
+        if (!SF.nest.toSliders(d.text)) S.drosteCopies = d.text;
+        if (Number.isFinite(d.round)) S.drosteRound = d.round;
+        status('droste-copies-status', 'Loaded.', false);
+        C.syncAll(); SF.requestRender(false);
+      });
     bindCheck('opt-droste-tiling', 'drosteTiling');
     const resetCross = () => { SF.resetPattern(); C.syncAll(); SF.requestRender(false); };
     $('reset-droste-center-btn').addEventListener('click', resetCross);
