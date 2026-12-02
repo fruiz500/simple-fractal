@@ -227,7 +227,7 @@
         </select>
       </div>
       <div id="kaleido-controls" class="hidden">
-        <label class="checkbox-row"><span>Touch Moves the Pattern (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode"></label>
+        <label class="checkbox-row"><span>Touch Moves the Picture Inside (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode"></label>
         <div id="tiling-controls" class="hidden">
           <div class="control-row">
             <div class="control-header"><span>Tiling</span></div>
@@ -244,7 +244,7 @@
           </div>
           <label class="checkbox-row hidden" id="row-tile-mirror"><span>Use Mirror-Image Tiles</span><input type="checkbox" id="opt-tile-mirror"></label>
           <label class="checkbox-row"><span>Show Tile Outlines</span><input type="checkbox" id="opt-tile-outline" checked></label>
-          <div class="status-note">Each tile shows the fractal around the view center, turned like the tile. Dragging and zooming move the fractal inside the tiles; hold Shift to move, resize and rotate the tiling itself.</div>
+          <div class="status-note">Each tile shows the fractal around the view center, turned like the tile. Dragging and zooming move, resize and rotate the tiling; hold Shift to move the fractal inside the tiles.</div>
         </div>
         <label class="checkbox-row hidden" id="row-fold-outline"><span>Show Mirror Lines</span><input type="checkbox" id="opt-fold-outline"></label>
         <div class="control-row" id="row-kaleido-n">
@@ -262,10 +262,10 @@
 
     <!-- ===================== ADD-ON: DROSTE ===================== -->
     <div id="section-droste">
-      <div class="section-label" id="droste-section-label">Add-On: Droste Spiral Lens</div>
-      <label class="checkbox-row" id="droste-lens-row"><span>Wrap the Fractal in a Droste Spiral</span><input type="checkbox" id="opt-droste-lens"></label>
+      <div class="section-label" id="droste-section-label">Add-On: Droste &amp; Feedback Lens</div>
+      <label class="checkbox-row" id="droste-lens-row"><span>Wrap the Fractal in a Droste / Feedback Pattern</span><input type="checkbox" id="opt-droste-lens"></label>
       <div id="droste-group" class="hidden">
-        <label class="checkbox-row" id="droste-pat-row"><span>Touch Moves the Pattern (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode2"></label>
+        <label class="checkbox-row" id="droste-pat-row"><span>Touch Moves the Picture Inside (Shift on Mouse)</span><input type="checkbox" id="opt-pat-mode2"></label>
         <div class="control-row" id="droste-motif-row">
           <div class="control-header"><span>Motif</span></div>
           <select id="droste-motif">
@@ -273,17 +273,44 @@
             <option value="1">Checkerboard Portal</option>
             <option value="2">Concentric Harmonic Rings</option>
             <option value="3">Loaded Image</option>
+            <option value="4">Plain Rectangle (Colored by Depth)</option>
           </select>
         </div>
         <div class="control-row">
           <div class="control-header"><span>Frame Roundness (Square → Circle)</span><span class="control-val" id="val-droste-round">100%</span></div>
           <input type="range" id="param-droste-round" min="0" max="100" step="1" value="100">
         </div>
-        <div class="control-row">
+        <div class="control-row" id="row-droste-scale">
           <div class="control-header"><span>Scale Ratio r₂ / r₁</span><span class="control-val" id="val-droste-scale">2.50</span></div>
-          <input type="range" id="param-droste-scale" min="1.35" max="6.0" step="0.05" value="2.50">
+          <input type="range" id="param-droste-scale" min="1.02" max="6.0" step="0.01" value="2.50">
         </div>
-        <div class="control-row">
+        <label class="checkbox-row" id="row-droste-escher"><span>Escher Twist (Conformal Spiral)</span><input type="checkbox" id="opt-droste-escher" checked></label>
+        <div class="control-row hidden" id="row-droste-turn">
+          <div class="control-header"><span>Turn of Each Copy (Right + / Left −)</span><span class="control-val" id="val-droste-turn">right 25°</span></div>
+          <input type="range" id="param-droste-turn" min="-180" max="180" step="1" value="25">
+        </div>
+        <label class="checkbox-row hidden" id="row-droste-fbgest"><span>Fraksl Gestures (Touch Changes the Copy)</span><input type="checkbox" id="opt-droste-fbgest"></label>
+        <div class="control-row hidden" id="row-droste-mirror">
+          <div class="control-header"><span>Mirror the Whole Picture</span></div>
+          <select id="droste-mirror">
+            <option value="0">None</option>
+            <option value="1">Left-Right</option>
+            <option value="2">Up-Down</option>
+            <option value="3">Both (Point Reflection)</option>
+          </select>
+        </div>
+        <div class="control-row hidden" id="row-droste-copies">
+          <div class="control-header"><span>Copies: prob, a, b, c, d, e, f</span></div>
+          <textarea id="droste-copies" spellcheck="false" rows="4"></textarea>
+          <div class="btn-grid">
+            <button class="action-btn" id="droste-copies-apply" type="button">Use These Copies</button>
+            <button class="action-btn" id="droste-copies-sliders" type="button">Back to Sliders</button>
+          </div>
+          <div id="droste-copies-status" class="status-note hidden"></div>
+          <select id="droste-saved"><option value="">My saved copies…</option></select>
+          <div class="save-row"><input type="text" id="droste-save-name" placeholder="Name to save as" maxlength="40" autocomplete="off"><button class="action-btn" id="droste-save" type="button">Save</button><button class="action-btn" id="droste-delete" type="button">Delete</button></div>
+        </div>
+        <div class="control-row" id="row-droste-strands">
           <div class="control-header"><span>Spiral Strands (0 = Rings)</span><span class="control-val" id="val-droste-strands">1</span></div>
           <input type="range" id="param-droste-strands" min="0" max="4" step="1" value="1">
         </div>
@@ -291,7 +318,7 @@
           <div class="control-header"><span>Seam Smoothing</span><span class="control-val" id="val-droste-smooth">0%</span></div>
           <input type="range" id="param-droste-smooth" min="0" max="100" step="1" value="0">
         </div>
-        <label class="checkbox-row"><span>Reverse Spiral Direction</span><input type="checkbox" id="opt-droste-reverse"></label>
+        <label class="checkbox-row" id="row-droste-reverse"><span>Reverse Spiral Direction</span><input type="checkbox" id="opt-droste-reverse"></label>
         <label class="checkbox-row hidden" id="row-droste-tiling"><span>Spiral the Whole Tiling</span><input type="checkbox" id="opt-droste-tiling"></label>
         <div class="btn-grid">
           <button class="action-btn" id="reset-droste-center-btn" type="button">Reset Pattern &amp; Crosshairs</button>
@@ -352,7 +379,7 @@
 
     <div class="status-note" style="margin-top:7px;">
       <strong>Gestures:</strong> drag to pan · pinch or wheel to zoom · double-tap zooms in, two-finger tap zooms out ·
-      right-drag sideways rotates, up or down zooms. Hold Shift for the same moves on a pattern (mirrors, tiling or Droste spiral).
+      right-drag sideways rotates, up or down zooms. With a pattern on (mirrors, tiling, Droste or feedback), these move the whole pattern; hold Shift to move the picture inside it.
       Keys: H hide, F full screen, S shot, R reset, Q/E rotate, +/− zoom.
     </div>
   </div>
@@ -417,6 +444,7 @@
 <script src="js/shader-fractals.js"></script>
 <script src="js/renderer.js"></script>
 <script src="js/ifs.js"></script>
+<script src="js/nest.js"></script>
 <script src="js/moire.js"></script>
 <script src="js/pano.js"></script>
 <script src="js/motif.js"></script>
