@@ -1,16 +1,53 @@
 # Simple Fractal
 
-GPU fractal explorer for computers, tablets and phones (WebGL2). Open `index.html` directly
-or serve the folder from any web server; no build step and no external downloads.
+A fractal explorer that runs in the browser, on computers, tablets and phones, using the graphics chip (WebGL2). You drag
+to move, pinch or scroll to zoom, and the picture is redrawn live. It is one of the "simple" apps: few controls, everything
+local, nothing to install or sign up for. It can also be installed as an app on Android and works offline.
 
-## Install and license
+## What it shows
 
-- **Android / desktop:** serve the folder over https (GitHub Pages works). Chrome then offers *Install app*; `manifest.webmanifest`
-  and `sw.js` make it installable and available offline. Opened from disk (`file://`) the app runs but is not installable.
-- **GitHub Pages:** upload the folder's contents to the repository root (the web page's *Add file → Upload files* works), then Settings → Pages →
-  deploy from the `main` branch, `/ (root)`. No build step or special file is needed.
-- **Releases:** raise `VERSION` in `sw.js` (for example `simple-fractal-v22`) whenever any file changes, so installed copies drop
-  their old cache. If you add or remove a file, update its `FILES` list too.
+- **Escape-time and convergent fractals:** Mandelbrot, Julia, Burning Ship, Tricorn, Celtic, Multibrot, Phoenix, Newton, Nova,
+  Magnet, and your own formula (type one, such as `z^2 + sin(z) + c`; the derivative is worked out for you).
+- **Patterns and transformations:** Droste spirals, kaleidoscopic IFS, Apollonian gaskets, Kleinian limit sets, and the
+  kaleidoscope pattern.
+- **Chaos and attractors:** affine IFS (ferns, dragons, trees, with maps you can edit), logistic bifurcation diagram, Hénon,
+  Clifford and de Jong attractors, Lyapunov fractal.
+- **Moiré and quasicrystals:** the vertices of any two patterns laid over each other (Penrose, Ammann–Beenker, hat,
+  square, triangular, honeycomb, kagome lattices), and quasicrystal waves.
+- **Turtle graphics:** L-systems such as the Koch snowflake, dragon, Hilbert curve and plants, with rules you can edit.
+- **Add-ons for any fractal:** wrap it in a mirror kaleidoscope, an aperiodic tiling (Penrose, spectre, hat and others), a
+  hyperbolic tiling in the Poincaré disk, or a Droste spiral; or load a photo to see it through the fractal. Tilings can be
+  filled with a picture you make with an AI image tool (Escher-style motifs).
+- **Output:** a clean full-screen PNG (up to the device's limit), or an 8192×4096 equirectangular **360° panorama** that opens
+  in panorama viewers.
+- **Optional AI help** (your own key, or a local Ollama): suggests fractals from a description, explains the current view,
+  writes a formula from words, and refines what is on screen. Without a key everything else works the same.
+
+The built-in **Help** (button in the app, also `help/index.html`) is a calculus-level guide to the mathematics behind every
+family, with "Try this" links that open the app at a chosen view.
+
+## How to use it
+
+- **Move:** drag to pan; scroll, pinch, or double-tap to zoom; hold the right mouse button and drag to rotate and zoom, or twist
+  two fingers on a touch screen.
+- **Choose a fractal:** the controls panel (right) has a family menu, presets, a palette, and a few sliders for that family. Drag
+  the panel by its title bar, or hide everything with the ☰ button. The box at the top shows the rule and, for many families,
+  an estimate of the fractal dimension under the pointer.
+- **Share a view:** the address bar always holds the exact view, so copying the link shares it (edited IFS maps and L-system
+  rules travel in the link too). Your own saved IFS maps and rules are kept in this browser.
+- **Go deep:** zoom is limited by number precision; the app switches to double-float arithmetic when you go deep (see the
+  Precision section of the Help).
+- **Save:** *Shot* saves the picture; *360° Panorama* saves the panorama.
+
+## Run, install and license
+
+- **Run it:** open `index.html` from disk, or put the folder on any web server. There is no build step and no downloads from
+  other sites.
+- **Install on Android (or desktop):** serve the folder over https, for example with GitHub Pages (upload the contents to the repository
+  root, then Settings → Pages → deploy from the `main` branch, `/ (root)`). Chrome then offers *Install app*. The app works offline;
+  when online it briefly asks the server for a newer version and otherwise uses its stored copy.
+- **Releasing an update:** raise `VERSION` in `sw.js` (for example `simple-fractal-v23`) whenever any file changes, so installed
+  copies drop their old cache; if you add or remove a file, update its `FILES` list too.
 - **License:** GNU General Public License, version 3 or (at your option) any later version. See `LICENSE`; every source file
   carries an SPDX line.
 
@@ -56,28 +93,3 @@ so the app still works when opened from disk (`file://`), where modules and `fet
 3. Add its `iterate()` GLSL to `ITER` in `js/shader-fractals.js`.
 
 The controls, address links and HUD pick it up automatically.
-
-## Bugs fixed relative to v20
-
-- Brightness ignored under WebGPU (WebGPU and WebGL1 removed; one WebGL2 shader source).
-- WebGL1 shader could never compile; switching WebGL1 ↔ WebGL2 failed.
-- Kaleidoscope vanished in deep zoom (DF64 path ignored the fold).
-- “Balanced” and “Full Retina” DF64 options were identical (replaced by *Resolution While Moving*).
-- Whole shader recompiled on every family switch (now one cached program per family).
-- No recovery from a GPU reset (context loss now handled; big exports drawn in tiles).
-- IFS: 2× export came out 1×; Band Frequency slider wiped unsaved map edits; maps rounded to
-  2 decimals; palettes 7–10 missing; HUD said “WebGL1”; random walk recomputed every frame;
-  density readout mismatch.
-- Formula HUD overlapped the top-right buttons on narrower windows.
-- Custom-formula converter produced wrong complex products (e.g. `3*z*z`) and used the
-  Mandelbrot derivative for every formula.
-- Families shared parameter slots (Julia after Kleinian/Phoenix came out empty).
-- Panel layout recomputed every frame.
-- Tap-to-reset rotation badge swallowed by the HUD drag handler.
-- Keyboard shortcuts stopped after touching any slider.
-- Inside any pattern (tiling, kaleidoscope, Droste lens) a loaded image now follows the normal view gestures like the fractal does; the image crosshair offset is ignored there. It only applies to an image on a plain fractal, or to the Droste Spiral family (plain drag moves the image, Shift moves the spiral).
-- Two-finger drag both panned and moved the crosshairs. (Now: normal gestures move the fractal, Shift or "Touch Moves the Pattern" moves the mirrors, tiling or Droste spiral.)
-- Lighting direction rotated with the view; relief sign differed between families.
-- Wheel zoom very slow in Firefox; zoom allowed far beyond the precision limit.
-- Shot captured before full screen had finished resizing.
-- iOS: text fields zoomed the page; full-screen button shown where unsupported.

@@ -3,7 +3,7 @@
 // server is slow or unreachable. Raise VERSION with each release.
 // SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
-const VERSION = 'simple-fractal-v21';
+const VERSION = 'simple-fractal-v22';
 const FILES = [
   "./",
   "index.html",
